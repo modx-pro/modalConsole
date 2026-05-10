@@ -273,6 +273,19 @@ let modalConsoleWindow = function (config) {
 			profileName: 'Memory',
 			initValue: '0 MB / 0 MB'
 		}, '->' , {
+			xtype: 'xcheckbox',
+			boxLabel: _('modalconsole_wrap_lines'),
+			cls: 'toolbar-checkbox',
+			id: 'modalconsole-wrap-lines',
+			checked: this.initWrapLinesState(),
+			listeners: {
+				check: function(o, value) {
+					this.setWrapLinesState(value);
+					this.applyResultWrapClass();
+				},
+				scope: this
+			}
+		}, {
 			text: _("modalconsole_close") ? _("modalconsole_close") : 'Close',
 			cls: 'modalconsole-window-btn',
 			handler: function () {modalConsole.toggle();},
@@ -306,6 +319,7 @@ let modalConsoleWindow = function (config) {
 				el.on('click', function (e) {
 					modalConsole.toggle();
 				});
+				this.applyResultWrapClass();
 			},
 			'beforerender': function(w) {
 				this.codePanel = Ext.getCmp('modalconsole-code');
@@ -478,6 +492,39 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	setFormatCodeState: function(state) {
 		Ext.util.Cookies.set('modalconsoleFormatResult', +state);
 		return state;
+	},
+	initWrapLinesState: function() {
+		let state = Ext.util.Cookies.get('modalconsoleWrapLines');
+		if (state === null) {
+			state = this.setWrapLinesState(true);
+		}
+		return +state;
+	},
+	getWrapLinesState: function() {
+		let c = Ext.getCmp('modalconsole-wrap-lines');
+		if (c) {
+			return c.checked;
+		}
+		let s = Ext.util.Cookies.get('modalconsoleWrapLines');
+		if (s === null) {
+			return true;
+		}
+		return +s !== 0;
+	},
+	setWrapLinesState: function(state) {
+		Ext.util.Cookies.set('modalconsoleWrapLines', +state);
+		return state;
+	},
+	applyResultWrapClass: function() {
+		let p = this.resultPanel || Ext.getCmp('modalconsole-result');
+		if (!p || !p.getEl()) {
+			return;
+		}
+		if (this.getWrapLinesState()) {
+			p.addClass('modalconsole-result--wrap');
+		} else {
+			p.removeClass('modalconsole-result--wrap');
+		}
 	},
 	formatResult: function (output) {
 		return this.getFormatCodeState() ? '<pre>' + output + '</pre>' : output;
