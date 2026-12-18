@@ -7,4 +7,5 @@ if (!class_exists('xPDO')) {
     }
 }
 
+require_once __DIR__ . '/Support/StubCacheManager.php';
 require_once dirname(__DIR__) . '/core/components/modalconsole/modalConsoleHistory.php';

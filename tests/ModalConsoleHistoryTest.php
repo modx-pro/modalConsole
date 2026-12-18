@@ -2,37 +2,6 @@
 
 use PHPUnit\Framework\TestCase;
 
-class StubCacheManager
-{
-    public $stored = array();
-    public $value = null;
-    public $getCalls = 0;
-
-    public function get($key, $options = array())
-    {
-        $this->getCalls++;
-        return $this->value;
-    }
-
-    public function set($key, $value, $expires = 0, $options = array())
-    {
-        $this->stored[$key] = $value;
-        return true;
-    }
-
-    public function remove($key, $options = array())
-    {
-        unset($this->stored[$key]);
-        return true;
-    }
-
-    public function clean($type, $options = array())
-    {
-        $this->stored = array();
-        return true;
-    }
-}
-
 class ModalConsoleHistoryTest extends TestCase
 {
     /**
@@ -46,9 +15,18 @@ class ModalConsoleHistoryTest extends TestCase
         return array($history, $cache);
     }
 
+    private function assertHistoryCacheOptions(StubCacheManager $cache): void
+    {
+        $this->assertSame('history', $cache->lastKey);
+        $this->assertArrayHasKey(xPDO::OPT_CACHE_KEY, $cache->lastOptions);
+        $this->assertSame('test/', $cache->lastOptions[xPDO::OPT_CACHE_KEY]);
+    }
+
     public function testCacheMissLoadsEmptyHistory(): void
     {
-        list($history) = $this->history(20, false);
+        list($history, $cache) = $this->history(20, false);
+        $this->assertSame(1, $cache->getCalls);
+        $this->assertHistoryCacheOptions($cache);
         $this->assertSame(array(), $history->getKeys());
         $this->assertTrue($history->isEmpty());
         $this->assertSame(0, $history->count());
@@ -73,6 +51,13 @@ class ModalConsoleHistoryTest extends TestCase
         list($history) = $this->history(2);
         $history->addItem('k1', 'c1')->addItem('k2', 'c2')->addItem('k3', 'c3');
         $this->assertSame(array('k2', 'k3'), $history->getKeys());
+    }
+
+    public function testLoadedHistoryIsTrimmedOnTheNextAdd(): void
+    {
+        list($history) = $this->history(2, array('a' => '1', 'b' => '2', 'c' => '3'));
+        $history->addItem('d', '4');
+        $this->assertSame(array('c', 'd'), $history->getKeys());
     }
 
     public function testZeroLimitDropsItems(): void
@@ -104,6 +89,7 @@ class ModalConsoleHistoryTest extends TestCase
         $history->addItem('k1', 'c1');
         $this->assertTrue($history->save());
         $this->assertSame(array('k1' => 'c1'), $cache->stored['history']);
+        $this->assertHistoryCacheOptions($cache);
     }
 
     public function testSaveDoesNothingAtZeroLimit(): void
@@ -113,12 +99,21 @@ class ModalConsoleHistoryTest extends TestCase
         $this->assertArrayNotHasKey('history', $cache->stored);
     }
 
+    public function testSaveForcesAtZeroLimit(): void
+    {
+        list($history, $cache) = $this->history(0);
+        $history->addItem('k1', 'c1');
+        $this->assertTrue($history->save(true));
+        $this->assertSame(array(), $cache->stored['history']);
+    }
+
     public function testClearEmptiesHistoryAndCache(): void
     {
         list($history, $cache) = $this->history(20);
         $history->addItem('k1', 'c1');
-        $history->clear();
+        $this->assertTrue($history->clear());
         $this->assertTrue($history->isEmpty());
         $this->assertSame(array(), $cache->stored['history']);
+        $this->assertHistoryCacheOptions($cache);
     }
 }
