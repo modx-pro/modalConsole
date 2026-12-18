@@ -10,6 +10,7 @@
 - Exec: PHP errors and warnings are shown without server paths; the result panel escapes HTML.
 - Window: reopening after the close icon works, the result panel is wider, Format is remembered and clearing resets the profile.
 - Build: the transport can be built on MODX 3 as well as MODX 2.
+- Profile: memory and time use readable units (B/KB/MB, ms/s) instead of always showing 0.000.
 
 1.1.3-pl
 ==============
