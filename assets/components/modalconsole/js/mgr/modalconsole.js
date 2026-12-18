@@ -644,16 +644,16 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 					scope: this
 				},
 				failure: {
-					fn: function (response) {
-						MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
-					}
+					// MODx.Ajax shows the error itself, an alert here would duplicate it.
+					fn: function (response) {}
 				}
 			}
 		});
 	},
 	handleSaveResponse: function(response) {
 		if (response.object && response.object.exists) {
-			Ext.MessageBox.confirm(_('warning'), _('modalconsole_confirm_overwrite'), function (btn) {
+			const question = _('modalconsole_confirm_overwrite') + ' ' + response.object.filename;
+			Ext.MessageBox.confirm(_('warning'), Ext.util.Format.htmlEncode(question), function (btn) {
 				if (btn === 'yes') this.doSave(response.object.filename, true);
 			}, this);
 			return;
@@ -664,7 +664,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 				: (response.filename || '');
 			MODx.msg.status({
 				title: _('success'),
-				message: response.message || _('modalconsole_saved'),
+				message: Ext.util.Format.htmlEncode(response.message || _('modalconsole_saved')),
 				dontHide: false
 			});
 			const combo = Ext.getCmp('modalconsole-combo-files');
