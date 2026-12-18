@@ -8,6 +8,8 @@ abstract class modalConsoleProcessor extends modProcessor
     public $limit;
     /** @var  modalConsoleHistory $history History repository */
     protected $history;
+    /** @var string Lexicon key of the last files path error */
+    protected $filesPathError = '';
 
     public function checkPermissions()
     {
@@ -60,13 +62,15 @@ abstract class modalConsoleProcessor extends modProcessor
      */
     public function getFilesPath($create = false)
     {
+        $this->filesPathError = '';
+        $default = '{core_path}components/modalconsole/files/';
         // User and user group settings override the system setting.
         $options = $this->modx->user ? $this->modx->user->getSettings() : array();
-        $path = (string)$this->modx->getOption(
-            'modalconsole_files_path',
-            $options,
-            '{core_path}components/modalconsole/files/'
-        );
+        // skipEmpty keeps an empty setting from turning into the filesystem root.
+        $path = (string)$this->modx->getOption('modalconsole_files_path', $options, $default, true);
+        if ($path === '') {
+            $path = $default;
+        }
         $path = str_replace(
             array('{core_path}', '{base_path}', '{assets_path}'),
             array(MODX_CORE_PATH, MODX_BASE_PATH, MODX_ASSETS_PATH),
@@ -74,11 +78,16 @@ abstract class modalConsoleProcessor extends modProcessor
         );
         $path = rtrim($path, '/\\') . DIRECTORY_SEPARATOR;
 
-        if (!is_dir($path) && $create) {
-            @mkdir($path, 0755, true);
+        if (!is_dir($path) && $create && !@mkdir($path, 0755, true)) {
+            $this->filesPathError = 'modalconsole_err_path_nw';
+            return false;
         }
         $realPath = realpath($path);
+        if (!$realPath) {
+            $this->filesPathError = 'modalconsole_err_path_nf';
+            return false;
+        }
 
-        return $realPath ? $realPath . DIRECTORY_SEPARATOR : false;
+        return $realPath . DIRECTORY_SEPARATOR;
     }
 }

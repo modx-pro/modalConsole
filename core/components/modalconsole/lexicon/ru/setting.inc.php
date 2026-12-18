@@ -11,4 +11,4 @@ $_lang['setting_modalconsole_jsUrl_desc'] = 'Укажите файл со скр
 $_lang['setting_modalconsole_enable'] = 'Включить консоль';
 $_lang['setting_modalconsole_enable_desc'] = 'Включить консоль.';
 $_lang['setting_modalconsole_files_path'] = 'Путь к файлам';
-$_lang['setting_modalconsole_files_path_desc'] = 'Путь к сохранённым файлам.';
+$_lang['setting_modalconsole_files_path_desc'] = 'Путь к сохранённым файлам. Не указывайте каталог, доступный из веба: сохранённые файлы содержат исполняемый PHP.';

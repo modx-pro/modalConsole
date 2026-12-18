@@ -1,6 +1,6 @@
 # modalConsole
 
-[![Version](https://img.shields.io/badge/version-1.1.4--pl-blue.svg)](core/components/modalconsole/docs/changelog.txt)
+[![Version](https://img.shields.io/badge/version-1.1.5--pl-blue.svg)](core/components/modalconsole/docs/changelog.txt)
 [![MODX](https://img.shields.io/badge/MODX-2.x%20%7C%203.x-green.svg)](https://modx.com)
 [![License](https://img.shields.io/badge/license-GPL--2.0-orange.svg)](core/components/modalconsole/docs/license.txt)
 
@@ -60,7 +60,7 @@ Users without sudo must have the `console` permission to see and use the console
 | `modalconsole_enable` | Show the console icon in the manager. | Yes |
 | `modalconsole_cssUrl` | CSS file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/css/mgr/modalconsole.css` |
 | `modalconsole_jsUrl` | JavaScript file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/js/mgr/modalconsole.js` |
-| `modalconsole_files_path` | Path for stored files. Supports `{core_path}`, `{base_path}` and `{assets_path}`. Can be set for an individual user or user group. | `{core_path}components/modalconsole/files/` |
+| `modalconsole_files_path` | Path for stored files. Supports `{core_path}`, `{base_path}` and `{assets_path}`. Can be set for an individual user or user group. Do not use a web-accessible directory: saved files contain executable PHP. | `{core_path}components/modalconsole/files/` |
 
 ## Development
 

@@ -12,7 +12,7 @@ class modalConsoleSaveFileProcessor extends modalConsoleProcessor
             return $this->failure($this->modx->lexicon('modalconsole_err_file_ns'));
         }
         if (!$path = $this->getFilesPath(true)) {
-            return $this->failure($this->modx->lexicon('modalconsole_err_path_nf'));
+            return $this->failure($this->modx->lexicon($this->filesPathError ?: 'modalconsole_err_path_nf'));
         }
         if (!is_writable($path)) {
             return $this->failure($this->modx->lexicon('modalconsole_err_path_nw'));

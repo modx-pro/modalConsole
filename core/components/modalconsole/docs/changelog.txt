@@ -1,3 +1,9 @@
+1.1.5-pl
+==============
+- Files: the files path is created on install, {core_path} placeholders are expanded and user/user group settings are honored.
+- Files: saving, loading and listing validate the path and file names and report errors to the user.
+- JSON responses no longer break on invalid UTF-8.
+
 1.1.4-pl
 ==============
 - Script result panel: preserve newline characters in output (white-space pre/pre-wrap).
