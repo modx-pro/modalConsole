@@ -2,6 +2,8 @@ ARG PHP_VERSION=8.2
 FROM php:${PHP_VERSION}-apache
 ARG PHP_VERSION
 
+ENV DEBIAN_FRONTEND=noninteractive
+
 # PHP 7.4 images are based on an EOL Debian, whose repositories moved to archive.
 RUN if [ "$PHP_VERSION" = "7.4" ]; then \
         sed -i -e 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
@@ -11,6 +13,7 @@ RUN if [ "$PHP_VERSION" = "7.4" ]; then \
     && apt-get install -y --no-install-recommends unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql gd zip \
+    && docker-php-source delete \
     && rm -rf /var/lib/apt/lists/*
 
 COPY _build/docker/entrypoint.sh /usr/local/bin/modalconsole-entrypoint

@@ -77,16 +77,25 @@ The package zip is written to `core/packages/`. See the
 
 ### Docker dev stand
 
-`compose.yml` runs two ready MODX sites with modalConsole installed from this repository:
+`compose.yml` runs two ready MODX sites with modalConsole installed from this repository (Docker is optional):
 
-- MODX 2.8.8 / PHP 7.4 - http://localhost:8052
+- MODX 2.8.8 / PHP 7.4 - http://127.0.0.1:8052
 - MODX 3.2.4 / PHP 8.2 - http://localhost:8053
 
 ```bash
 docker compose up -d
 ```
 
-Manager credentials: `admin` / `modalconsole`. The component directories are symlinked into both installations, so code edits are picked up without reinstalling. The first start downloads and installs MODX, so it takes a few minutes.
+Manager credentials: `admin` / `modalconsole`. The two hosts differ on purpose: cookies are shared across ports, so `127.0.0.1` and `localhost` keep both manager sessions apart.
+
+The component directories are symlinked into both installations, so code edits are picked up without reinstalling. Saved console snippets go to `core/components/modalconsole-dev-files/` inside the site volume, not into this repository. The first start downloads and installs MODX, so it takes a few minutes; later starts reuse the volumes.
+
+To reset or update the stand after changing settings or the MODX version:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
 
 ### Tests
 
