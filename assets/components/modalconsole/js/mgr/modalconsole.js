@@ -640,26 +640,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 			},
 			listeners: {
 				success: {
-					fn: function (response) {
-						if (response.success) {
-							modalConsole.fileName = response.object && response.object.filename
-								? response.object.filename
-								: (response.filename || '');
-							MODx.msg.status({
-								title: _('success'),
-								message: response.message || _('modalconsole_saved'),
-								dontHide: false
-							});
-							const combo = Ext.getCmp('modalconsole-combo-files');
-							if (combo && combo.store) combo.store.reload();
-						} else if (response.object && response.object.exists) {
-							Ext.MessageBox.confirm(_('warning'), _('modalconsole_confirm_overwrite'), function (btn) {
-								if (btn === 'yes') this.doSave(response.object.filename, true);
-							}, this);
-						} else {
-							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
-						}
-					},
+					fn: this.handleSaveResponse,
 					scope: this
 				},
 				failure: {
@@ -669,6 +650,28 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 				}
 			}
 		});
+	},
+	handleSaveResponse: function(response) {
+		if (response.object && response.object.exists) {
+			Ext.MessageBox.confirm(_('warning'), _('modalconsole_confirm_overwrite'), function (btn) {
+				if (btn === 'yes') this.doSave(response.object.filename, true);
+			}, this);
+			return;
+		}
+		if (response.success) {
+			modalConsole.fileName = response.object && response.object.filename
+				? response.object.filename
+				: (response.filename || '');
+			MODx.msg.status({
+				title: _('success'),
+				message: response.message || _('modalconsole_saved'),
+				dontHide: false
+			});
+			const combo = Ext.getCmp('modalconsole-combo-files');
+			if (combo && combo.store) combo.store.reload();
+		} else {
+			MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
+		}
 	}
 });
 

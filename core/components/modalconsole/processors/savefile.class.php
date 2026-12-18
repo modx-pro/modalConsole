@@ -21,7 +21,8 @@ class modalConsoleSaveFileProcessor extends modalConsoleProcessor
         $overwrite = (bool)$this->getProperty('overwrite', false);
 
         if (file_exists($file) && !$overwrite) {
-            return $this->failure(
+            // Not an error: the JS asks for confirmation and retries with overwrite=1.
+            return $this->success(
                 $this->modx->lexicon('modalconsole_err_file_exists'),
                 ['exists' => true, 'filename' => $fileName]
             );
