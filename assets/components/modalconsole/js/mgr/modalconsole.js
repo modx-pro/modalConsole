@@ -566,9 +566,9 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 						success: {
 							fn: function (response) {
 								if (response.success) {
-									// alert('OK');
-console.log(response);
-									modalConsole.fileName = response.filename;
+									modalConsole.fileName = response.object && response.object.filename
+										? response.object.filename
+										: (response.filename || '');
 								} else {
 									MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
 								}

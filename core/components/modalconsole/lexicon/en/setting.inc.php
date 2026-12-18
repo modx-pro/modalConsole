@@ -11,4 +11,4 @@ $_lang['setting_modalconsole_jsUrl_desc'] = 'Enter javascript file URL or leave 
 $_lang['setting_modalconsole_enable'] = 'Enable the console';
 $_lang['setting_modalconsole_enable_desc'] = 'Enable the console.';
 $_lang['setting_modalconsole_files_path'] = 'Path to save files';
-$_lang['setting_modalconsole_files_path_desc'] = 'Path to save files.';
+$_lang['setting_modalconsole_files_path_desc'] = 'Path to save files. Do not use a web-accessible directory: saved files contain executable PHP.';

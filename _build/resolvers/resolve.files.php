@@ -20,9 +20,10 @@ if ($transport->xpdo) {
             $settingClass = class_exists('MODX\Revolution\modSystemSetting')
                 ? 'MODX\Revolution\modSystemSetting'
                 : 'modSystemSetting';
-            $path = '{core_path}components/modalconsole/files/';
+            $default = '{core_path}components/modalconsole/files/';
+            $path = $default;
             if ($setting = $modx->getObject($settingClass, array('key' => 'modalconsole_files_path'))) {
-                $path = $setting->get('value');
+                $path = trim((string)$setting->get('value')) !== '' ? $setting->get('value') : $default;
             }
             $path = str_replace(
                 array('{core_path}', '{base_path}', '{assets_path}'),
@@ -36,14 +37,6 @@ if ($transport->xpdo) {
             }
             if (is_dir($path) && !file_exists($path . 'index.html')) {
                 @file_put_contents($path . 'index.html', '');
-            }
-            break;
-
-        case $transport::ACTION_UNINSTALL:
-            $path = MODX_CORE_PATH . 'components/modalconsole/files/';
-            // Keep the directory if it still contains user snippets.
-            if (is_dir($path) && count(scandir($path)) === 2) {
-                @rmdir($path);
             }
             break;
     }
