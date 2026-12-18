@@ -38,11 +38,47 @@ abstract class modalConsoleProcessor extends modProcessor
             'success' => $success,
             'message' => $message,
         ];
-        return json_encode(array_merge($result, $data));
+        return json_encode(
+            array_merge($result, $data),
+            JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR
+        );
     }
 
     public function getUserFolder($prefix = '', $postfix = DIRECTORY_SEPARATOR)
     {
         return $prefix . md5('modalconsole' . $this->modx->user->id) . $postfix;
+    }
+
+    /**
+     * Resolve the files path and optionally create it.
+     *
+     * MODX does not expand placeholders in system setting values, so
+     * {core_path}, {base_path} and {assets_path} are replaced here.
+     *
+     * @param bool $create Create the directory when it does not exist.
+     * @return string|false Real path with a trailing slash, or false.
+     */
+    public function getFilesPath($create = false)
+    {
+        // User and user group settings override the system setting.
+        $options = $this->modx->user ? $this->modx->user->getSettings() : array();
+        $path = (string)$this->modx->getOption(
+            'modalconsole_files_path',
+            $options,
+            '{core_path}components/modalconsole/files/'
+        );
+        $path = str_replace(
+            array('{core_path}', '{base_path}', '{assets_path}'),
+            array(MODX_CORE_PATH, MODX_BASE_PATH, MODX_ASSETS_PATH),
+            $path
+        );
+        $path = rtrim($path, '/\\') . DIRECTORY_SEPARATOR;
+
+        if (!is_dir($path) && $create) {
+            @mkdir($path, 0755, true);
+        }
+        $realPath = realpath($path);
+
+        return $realPath ? $realPath . DIRECTORY_SEPARATOR : false;
     }
 }

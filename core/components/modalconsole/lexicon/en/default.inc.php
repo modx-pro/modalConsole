@@ -25,4 +25,5 @@ $_lang['modalconsole_err_exec'] = 'Script execution error!';
 $_lang['modalconsole_err_file_ns'] = 'File name is not specified!';
 $_lang['modalconsole_err_file_nf'] = 'File is not found!';
 $_lang['modalconsole_err_path_nf'] = 'Files path it not found!';
+$_lang['modalconsole_err_path_nw'] = 'Files path is not writable!';
 $_lang['modalconsole_err_save_file'] = 'Error when trying to save the file!';

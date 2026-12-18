@@ -540,6 +540,8 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 						if (response.a.result.success) {
 							const code = response.a.result.message ? response.a.result.message : '<?php\n';
 							this.editor.setValue(code);
+						} else {
+							MODx.msg.alert(_('error'), response.a.result.message, Ext.emptyFn);
 						}
 					}, scope: this
 				},
@@ -697,8 +699,14 @@ modalConsole.combo.Files = function(config) {
 			listeners: {
 				'loadexception': {
 					fn: function(o, trans, resp) {
-						const status = JSON.parse(resp.responseText);
-						MODx.msg.alert(_('error'), status.message, Ext.emptyFn);
+						let message = _('error');
+						try {
+							const data = JSON.parse(resp.responseText);
+							message = data.message || message;
+						} catch (e) {
+							console.warn(e.message);
+						}
+						MODx.msg.alert(_('error'), message, Ext.emptyFn);
 					}}
 			}
 		})

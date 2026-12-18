@@ -1,24 +1,30 @@
 <?php
 require_once __DIR__ . '/console.class.php';
 
-class modalConsoleLoadFileProcessor extends modalConsoleProcessor{
-    
-    public function process() {
-        $filename = basename(trim($this->getProperty('file','')));
-        
-        if (empty($filename)) {
+class modalConsoleLoadFileProcessor extends modalConsoleProcessor
+{
+    public function process()
+    {
+        $filename = trim($this->getProperty('file',''));
+
+        if ($filename === ''
+            || in_array($filename, array('.', '..'), true)
+            || strpbrk($filename, "/\\") !== false
+            || strpos($filename, "\0") !== false
+        ) {
             return $this->failure($this->modx->lexicon('modalconsole_err_file_ns'));
         }
-        if (!$path = realpath($this->modx->getOption('modalconsole_files_path', NULL, $this->modx->getOption('core_path') . 'components/modalconsole/files/'))) {
+        if (!$path = $this->getFilesPath()) {
             return $this->failure($this->modx->lexicon('modalconsole_err_path_nf'));
         }
-        
-        $file = $path. DIRECTORY_SEPARATOR . $filename;
-        
-        $code = '';
-        if (file_exists($file)) {
-            $code = @file_get_contents($file);
-        } else {
+
+        $file = $path . $filename;
+
+        if (!is_file($file)) {
+            return $this->failure($this->modx->lexicon('modalconsole_err_file_nf'));
+        }
+        $code = @file_get_contents($file);
+        if ($code === false) {
             return $this->failure($this->modx->lexicon('modalconsole_err_file_nf'));
         }
 
