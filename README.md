@@ -50,7 +50,7 @@ extension. Saved files can be loaded again through the file dialog.
 
 ## Permissions
 
-Users without sudo must have the `console` permission to see and use the console.
+The package adds the `console` permission to the `AdministratorTemplate` and enables it in the `Administrator` policy. Sudo users always have access. Users without sudo need a user group policy that contains `console` - for example, a policy based on `AdministratorTemplate` with only that permission enabled.
 
 ## System settings
 

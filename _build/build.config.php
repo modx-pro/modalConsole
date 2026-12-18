@@ -52,5 +52,6 @@ $BUILD_RESOLVERS = array(
 	//'tables',
 	//'chunks',
 	'files',
+	'policy',
 	//'setup',
 );
