@@ -104,8 +104,17 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
             $output .= ($output !== '' ? "\n" : '') . implode("\n", $warnings);
         }
         // A false return value is a valid result, not an error.
-        if (is_string($result) && $result !== '') {
+        if (is_string($result)) {
             $output .= $result;
+        } elseif ($result !== null) {
+            if (is_bool($result)) {
+                $text = $result ? 'true' : 'false';
+            } elseif (is_scalar($result)) {
+                $text = (string)$result;
+            } else {
+                $text = print_r($result, true);
+            }
+            $output .= ($output !== '' ? "\n" : '') . $text;
         }
 
         if ($this->history && $this->getProperty('save', false)) {
