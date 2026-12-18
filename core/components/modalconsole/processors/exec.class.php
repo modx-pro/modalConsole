@@ -12,23 +12,38 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
 
     public function process()
     {
-        error_reporting(E_ALL);
-        ini_set("display_errors", true);
-
         ob_start();
         $this->snapshot('before');
-        /*try {
-            $result = eval($this->code);
-        } catch (ParseError $e) {
-            return $this->response(false, $e->getMessage());
-        }*/
-        $result = modalConsoleEval($this->modx, $this->code);
+
+        $error = null;
+        $warnings = array();
+        // MODX catches PHP warnings itself, so collect them for the output.
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+        try {
+            $result = modalConsoleEval($this->modx, $this->code);
+        } catch (\Throwable $e) {
+            $error = $e->getMessage();
+        } finally {
+            restore_error_handler();
+        }
+
         $this->snapshot('after');
-        $output = ob_get_contents();
-        ob_end_clean();
-        if ($result === false) {
-            return $this->response(false, error_get_last());
-        } elseif (!empty($result) && is_string($result)) {
+        $output = ob_get_clean();
+        if ($output === false) {
+            $output = '';
+        }
+
+        if ($error !== null) {
+            return $this->response(false, $error);
+        }
+        if (!empty($warnings)) {
+            $output .= ($output !== '' ? "\n" : '') . implode("\n", $warnings);
+        }
+        // A false return value is a valid result, not an error.
+        if (is_string($result) && $result !== '') {
             $output .= $result;
         }
 

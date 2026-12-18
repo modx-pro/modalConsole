@@ -7,6 +7,7 @@
 - JSON responses no longer break on invalid UTF-8.
 - Permissions: the console permission is registered and granted to the Administrator policy.
 - CSS/JS: the modalconsole_cssUrl and modalconsole_jsUrl settings now control the loaded files.
+- Exec: PHP errors and warnings are shown without server paths; the result panel escapes HTML.
 
 1.1.3-pl
 ==============

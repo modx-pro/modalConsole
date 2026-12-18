@@ -216,7 +216,7 @@ let modalConsoleWindow = function (config) {
 								try {
 									var rObject = JSON.parse(response.responseText);
 								} catch (Error) {
-									el.update(response.responseText);
+									el.update(Ext.util.Format.htmlEncode(response.responseText));
 									console.warn(Error.message);
 									return;
 								}
@@ -225,7 +225,7 @@ let modalConsoleWindow = function (config) {
 									const output = this.formatResult(modalConsole.result);
 									el.update(output);
 								} else {
-									MODx.msg.alert(_('error'), rObject.message, Ext.emptyFn);
+									MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(rObject.message), Ext.emptyFn);
 								}
 								// Если код новый
 								if (rObject.keys > modalConsole.keys) {
@@ -373,7 +373,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							if (!modalConsole.init) this.init(response);
 							this.editor.setValue(response.code);
 						} else {
-							this.resultPanel.update(response.message);
+							this.resultPanel.update(Ext.util.Format.htmlEncode(response.message));
 						}
 					},
 					scope: this
@@ -424,7 +424,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							modalConsole.current = 0;
 							// this.editor.setValue("<?php\n");
 						} else {
-							MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 							// this.resultPanel.update(response.message);
 						}
 					},
@@ -432,7 +432,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 				},
 				failure: {
 					fn: function (response) {
-						MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+						MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 					}
 				}
 			}
@@ -527,7 +527,8 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		}
 	},
 	formatResult: function (output) {
-		return this.getFormatCodeState() ? '<pre>' + output + '</pre>' : output;
+		const text = Ext.util.Format.htmlEncode(output == null ? '' : String(output));
+		return this.getFormatCodeState() ? '<pre>' + text + '</pre>' : text;
 	},
 	openFile: function() {
 		if (this.dialog) this.dialog.destroy();
@@ -541,7 +542,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							const code = response.a.result.message ? response.a.result.message : '<?php\n';
 							this.editor.setValue(code);
 						} else {
-							MODx.msg.alert(_('error'), response.a.result.message, Ext.emptyFn);
+							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.a.result.message), Ext.emptyFn);
 						}
 					}, scope: this
 				},
@@ -570,14 +571,14 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 										? response.object.filename
 										: (response.filename || '');
 								} else {
-									MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+									MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 								}
 							},
 							scope: this
 						},
 						failure: {
 							fn: function (response) {
-								MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+								MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 							}
 						}
 					}
@@ -706,7 +707,7 @@ modalConsole.combo.Files = function(config) {
 						} catch (e) {
 							console.warn(e.message);
 						}
-						MODx.msg.alert(_('error'), message, Ext.emptyFn);
+						MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(message), Ext.emptyFn);
 					}}
 			}
 		})
