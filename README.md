@@ -108,6 +108,7 @@ composer test
 
 Ideas, improvements and bug reports are welcome in
 [GitHub issues](https://github.com/modx-pro/modalConsole/issues) and pull requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for commit conventions, checks and the release process.
 
 ## Links
 

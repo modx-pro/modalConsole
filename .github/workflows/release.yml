@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build the package without creating a release
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    services:
+      mysql:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check versions
+        run: bash _build/check-versions.sh
+      - name: Check the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: |
+          pkg_version="$(sed -n "s/.*define('PKG_VERSION', '\([^']*\)').*/\1/p" _build/build.config.php)"
+          if [ "v${pkg_version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "The tag ${GITHUB_REF_NAME} does not match the package version v${pkg_version}" >&2
+            exit 1
+          fi
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/modx-cache
+          key: modx-2.8.8-pl
+      - name: Install MODX 2.8.8
+        run: |
+          bash _build/ci/modx-download.sh 2.8.8 "$RUNNER_TEMP/modx" "$RUNNER_TEMP/modx-cache/modx-2.8.8-pl.zip"
+          MODX_ROOT="$RUNNER_TEMP/modx" DB_HOST=127.0.0.1 MODX_ADMIN_PASSWORD=admin123 \
+            bash _build/ci/modx-setup.sh
+      - name: Build transport package
+        env:
+          MODX_ROOT: ${{ runner.temp }}/modx
+        run: |
+          php -r '$_SERVER["MODX_BASE_PATH"] = getenv("MODX_ROOT") . "/"; chdir("_build"); require "build.transport.php";'
+      - name: Install and verify the package
+        run: |
+          MODX_CORE_PATH="$RUNNER_TEMP/modx/core/" php _build/ci/install.php "$RUNNER_TEMP"/modx/core/packages/modalconsole-*.transport.zip
+          MODX_CORE_PATH="$RUNNER_TEMP/modx/core/" php -r '
+            $modx = require "_build/ci/bootstrap.inc.php";
+            $class = modx_class("modSystemSetting");
+            $ok = $modx->getCount($class, array("key" => "modalconsole_enable")) === 1;
+            echo $ok ? "modalConsole is installed\n" : "modalConsole is missing\n";
+            exit($ok ? 0 : 1);
+          '
+      - name: Create GitHub release
+        if: github.ref_type == 'tag' && inputs.dry_run != true
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ runner.temp }}/modx/core/packages/modalconsole-*.transport.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
