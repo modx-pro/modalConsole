@@ -12,6 +12,7 @@ $_lang['modalconsole_btn_execute'] = 'Выполнить';
 $_lang['modalconsole_save_code'] = 'Запомнить';
 $_lang['modalconsole_title_save_code'] = 'Сохранить код в истории';
 $_lang['modalconsole_format_result'] = 'Форматировать';
+$_lang['modalconsole_wrap_lines'] = 'Переносить строки';
 $_lang['modalconsole_search_text'] = 'Введите имя PHP функции';
 
 
