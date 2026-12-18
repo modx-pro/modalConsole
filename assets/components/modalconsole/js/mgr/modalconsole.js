@@ -160,7 +160,7 @@ let modalConsoleWindow = function (config) {
 			// boxLabel: 'Сохранить код',
 			cls: 'toolbar-checkbox',
 			id: 'modalconsole-save-code',
-			disabled: !modalConsole.config.limit,
+			disabled: !(Number(modalConsole.config.limit) > 0),
 			checked: this.initSaveCodeState(),
 			listeners: {
 				check: function(o, value) {
@@ -254,10 +254,11 @@ let modalConsoleWindow = function (config) {
 										MODx.msg.alert(_('error'), message, Ext.emptyFn);
 									}
 									// Если код новый
-									if (rObject.keys && rObject.keys > modalConsole.keys) {
-										Ext.getCmp('modalconsole-history-next').disable();
+									if (rObject.keys) {
+										// The server is the source of truth for the history state.
 										modalConsole.keys = rObject.keys;
 										modalConsole.current = rObject.keys.length - 1;
+										Ext.getCmp('modalconsole-history-next').disable();
 										(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
 										(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
 									}
