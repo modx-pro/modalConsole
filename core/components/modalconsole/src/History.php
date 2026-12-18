@@ -24,9 +24,18 @@ class History
         $this->loadHistory();
     }
 
+    /**
+     * Cache options; the global xPDO class is a deprecated alias on MODX 3.
+     */
+    private function cacheOptions()
+    {
+        $key = class_exists('xPDO\\xPDO') ? \xPDO\xPDO::OPT_CACHE_KEY : \xPDO::OPT_CACHE_KEY;
+        return array($key => $this->getUserFolder());
+    }
+
     public function loadHistory()
     {
-        $items = $this->cacheManager->get('history', array(\xPDO::OPT_CACHE_KEY => $this->userFolder));
+        $items = $this->cacheManager->get('history', $this->cacheOptions());
         // Non-file cache handlers return false on a cache miss.
         $this->items = is_array($items) ? $items : [];
 
@@ -93,9 +102,7 @@ class History
     public function save($force = false)
     {
         if ($this->limit > 0 || $force) {
-            $options = array(
-                \xPDO::OPT_CACHE_KEY => $this->getUserFolder(),
-            );
+            $options = $this->cacheOptions();
             $items = $this->getItems();
             return $this->getCacheManager()->set('history', $items, 0, $options);
         }
@@ -104,9 +111,7 @@ class History
 
     public function clear()
     {
-        $options = array(
-            \xPDO::OPT_CACHE_KEY => $this->getUserFolder(),
-        );
+        $options = $this->cacheOptions();
         $this->items = [];
         return $this->getCacheManager()->set('history', $this->items, 0, $options);
     }
