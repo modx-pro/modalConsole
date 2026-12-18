@@ -6,6 +6,7 @@
 - Files: saving, loading and listing validate the path and file names and report errors to the user.
 - JSON responses no longer break on invalid UTF-8.
 - Permissions: the console permission is registered and granted to the Administrator policy.
+- CSS/JS: the modalconsole_cssUrl and modalconsole_jsUrl settings now control the loaded files.
 
 1.1.3-pl
 ==============

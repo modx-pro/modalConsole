@@ -58,8 +58,8 @@ The package adds the `console` permission to the `AdministratorTemplate` and ena
 | --- | --- | --- |
 | `modalconsole_history_limit` | Number of requests kept in the history. `0` disables saving the request history. | `20` |
 | `modalconsole_enable` | Show the console icon in the manager. | Yes |
-| `modalconsole_cssUrl` | CSS file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/css/mgr/modalconsole.css` |
-| `modalconsole_jsUrl` | JavaScript file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/js/mgr/modalconsole.js` |
+| `modalconsole_cssUrl` | CSS file URL. Supports `{assets_url}`, `{base_url}` and `{manager_url}`. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/css/mgr/modalconsole.css` |
+| `modalconsole_jsUrl` | JavaScript file URL. Supports `{assets_url}`, `{base_url}` and `{manager_url}`. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/js/mgr/modalconsole.js` |
 | `modalconsole_files_path` | Path for stored files. Supports `{core_path}`, `{base_path}` and `{assets_path}`. Can be set for an individual user or user group. Do not use a web-accessible directory: saved files contain executable PHP. | `{core_path}components/modalconsole/files/` |
 
 ## Development
