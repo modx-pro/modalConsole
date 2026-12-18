@@ -6,18 +6,31 @@ switch ($modx->event->name) {
         $assetsUrl = $modx->getOption('modalconsole_assets_url', null, $modx->getOption('assets_url') . 'components/modalconsole/');
         if ($modx->hasPermission('console')) {
             $modx->controller->addLexiconTopic('modalconsole:default');
-            $css = $modx->getOption('modalconsole_cssFile', null, $assetsUrl.'css/mgr/modalconsole.css');
-            if ($css) $modx->controller->addCss($css);
-            $js = $modx->getOption('modalconsole_jsFile', null, $assetsUrl.'js/mgr/modalconsole.js');
-            if ($js) $modx->controller->addJavascript($js);
-
-
-            $config = array(
-                'connectorUrl' => $assetsUrl.'connector.php',
-                'limit' => $modx->getOption('modalconsole_history_limit', null, 20),
+            // MODX does not expand placeholders in system setting values.
+            $replace = array(
+                '{assets_url}' => MODX_ASSETS_URL,
+                '{base_url}' => MODX_BASE_URL,
+                '{manager_url}' => MODX_MANAGER_URL,
+                '{core_path}' => MODX_CORE_PATH,
+                '{assets_path}' => MODX_ASSETS_PATH,
+                '{base_path}' => MODX_BASE_PATH,
             );
-            $_html = "<script>modalConsole.config = {$modx->toJSON($config)} </script>";
-            $modx->controller->addHtml($_html);
+
+            $css = (string)$modx->getOption('modalconsole_cssUrl', null, $assetsUrl.'css/mgr/modalconsole.css');
+            $css = str_replace(array_keys($replace), array_values($replace), $css);
+            if ($css) $modx->controller->addCss($css);
+
+            $js = (string)$modx->getOption('modalconsole_jsUrl', null, $assetsUrl.'js/mgr/modalconsole.js');
+            $js = str_replace(array_keys($replace), array_values($replace), $js);
+            if ($js) {
+                $modx->controller->addJavascript($js);
+                // The inline config needs modalConsole from the JS file above.
+                $config = array(
+                    'connectorUrl' => $assetsUrl.'connector.php',
+                    'limit' => (int)$modx->getOption('modalconsole_history_limit', null, 20),
+                );
+                $modx->controller->addHtml("<script>modalConsole.config = {$modx->toJSON($config)} </script>");
+            }
         }
         break;
 }
