@@ -14,7 +14,7 @@ your request history and save snippets as files - all in one window.
 
 - **Run PHP in the manager** - output, return values and errors are shown in the console window.
 - **Request profile** - SQL query count, query time, total time and memory usage for every execution.
-- **History** - previous/next navigation, clear button and a configurable limit. History is kept per user.
+- **History** - previous/next navigation, clear button and a configurable limit. History is kept per user in the MODX cache, so clearing the cache also clears it.
 - **Files** - save the current snippet as a `.php` file and load it back later. The files path can be set per user or user group.
 - **Readable output** - newlines are preserved in the result panel; the **Wrap lines** toggle switches between wrapped and horizontally scrollable output and is remembered in a cookie.
 - **Formatting** - format the result output and toggle whether code is remembered in the history.

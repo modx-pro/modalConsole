@@ -151,7 +151,7 @@ let modalConsoleWindow = function (config) {
 			text: '<i class="icon icon-trash"></i>',
 			tooltipType: 'title',
 			tooltip: _('modalconsole_btn_history_clear'),
-			disabled: !!modalConsole.keys.length,
+			disabled: !modalConsole.keys.length,
 			handler: function() {this.clearHistory();},
 			scope: this
 		}, {
@@ -160,8 +160,8 @@ let modalConsoleWindow = function (config) {
 			// boxLabel: 'Сохранить код',
 			cls: 'toolbar-checkbox',
 			id: 'modalconsole-save-code',
-			disabled: !modalConsole.config.limit,
-			checked: this.initSaveCodeState(),
+			disabled: !(Number(modalConsole.config.limit) > 0),
+			checked: Number(modalConsole.config.limit) > 0 ? this.initSaveCodeState() : 0,
 			listeners: {
 				check: function(o, value) {
 					this.setSaveCodeState(value);
@@ -254,10 +254,11 @@ let modalConsoleWindow = function (config) {
 										MODx.msg.alert(_('error'), message, Ext.emptyFn);
 									}
 									// Если код новый
-									if (rObject.keys && rObject.keys > modalConsole.keys) {
-										Ext.getCmp('modalconsole-history-next').disable();
+									if (rObject.keys) {
+										// The server is the source of truth for the history state.
 										modalConsole.keys = rObject.keys;
 										modalConsole.current = rObject.keys.length - 1;
+										Ext.getCmp('modalconsole-history-next').disable();
 										(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
 										(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
 									}
@@ -379,24 +380,11 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	profileKeys: ['queries', 'time', 'memory'],
 	executing: false,
 	init: function(response) {
-		switch (response.keys.length) {
-			case 0:
-				Ext.getCmp('modalconsole-history-clear').disable();
-			case 1:
-				Ext.getCmp('modalconsole-history-prev').disable();
-				break;
-			default:
-				Ext.getCmp('modalconsole-history-prev').enable();
-				modalConsole.keys = response.keys;
-				modalConsole.current = response.keys.length - 1;
-		}
-		/*if (response.keys.length <= 1) {
-			Ext.getCmp('modalconsole-history-prev').disable();
-		} else {
-			Ext.getCmp('modalconsole-history-prev').enable();
-			modalConsole.keys = response.keys;
-			modalConsole.current = response.keys.length - 1;
-		}*/
+		modalConsole.keys = response.keys || [];
+		modalConsole.current = modalConsole.keys.length - 1;
+		Ext.getCmp('modalconsole-history-clear').setDisabled(modalConsole.keys.length === 0);
+		Ext.getCmp('modalconsole-history-prev').setDisabled(modalConsole.keys.length < 2);
+		Ext.getCmp('modalconsole-history-next').setDisabled(true);
 		modalConsole.init = true;
 	},
 	getHistory: function(key) {

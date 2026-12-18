@@ -14,6 +14,7 @@
 - UI: profile labels and tooltips are localized, execution shows a loading mask and disables the button, and the result panel has an empty state.
 - Exec: non-string return values (bool, int, array, object) are shown, and only the leading PHP tag is handled (<?= becomes echo).
 - Files: saving shows a notification, asks before overwriting and refreshes the file list.
+- History: keys stay in sync with the server, Remember is disabled at limit 0, and non-array cache values are tolerated.
 
 1.1.3-pl
 ==============

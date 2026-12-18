@@ -21,8 +21,9 @@ class modalConsoleHistory
 
     public function loadHistory()
     {
-        $this->items = $this->cacheManager->get('history', array(xPDO::OPT_CACHE_KEY => $this->userFolder));
-        $this->items = is_null($this->items) ? [] : $this->items;
+        $items = $this->cacheManager->get('history', array(xPDO::OPT_CACHE_KEY => $this->userFolder));
+        // Non-file cache handlers return false on a cache miss.
+        $this->items = is_array($items) ? $items : [];
 
         return $this;
     }
