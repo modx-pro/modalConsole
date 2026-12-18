@@ -27,4 +27,5 @@ $_lang['modalconsole_err_exec'] = 'Ошибка выполнения скрип�
 $_lang['modalconsole_err_file_ns'] = 'Не указано имя файла!';
 $_lang['modalconsole_err_file_nf'] = 'Файл не найден!';
 $_lang['modalconsole_err_path_nf'] = 'Путь к файлам не найден!';
+$_lang['modalconsole_err_path_nw'] = 'Каталог файлов недоступен для записи!';
 $_lang['modalconsole_err_save_file'] = 'Ошибка при попытке сохранить файл!';

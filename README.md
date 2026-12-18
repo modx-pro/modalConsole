@@ -60,7 +60,7 @@ Users without sudo must have the `console` permission to see and use the console
 | `modalconsole_enable` | Show the console icon in the manager. | Yes |
 | `modalconsole_cssUrl` | CSS file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/css/mgr/modalconsole.css` |
 | `modalconsole_jsUrl` | JavaScript file URL. Leave empty to prevent it from loading. | `{assets_url}components/modalconsole/js/mgr/modalconsole.js` |
-| `modalconsole_files_path` | Path for stored files. Can be set for an individual user or user group. | `{core_path}components/modalconsole/files/` |
+| `modalconsole_files_path` | Path for stored files. Supports `{core_path}`, `{base_path}` and `{assets_path}`. Can be set for an individual user or user group. | `{core_path}components/modalconsole/files/` |
 
 ## Development
 
