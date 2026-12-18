@@ -225,7 +225,9 @@ let modalConsoleWindow = function (config) {
 									const output = this.formatResult(modalConsole.result);
 									el.update(output);
 								} else {
-									MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(rObject.message), Ext.emptyFn);
+									const message = Ext.util.Format.htmlEncode(rObject.message);
+									el.update(message);
+									MODx.msg.alert(_('error'), message, Ext.emptyFn);
 								}
 								// Если код новый
 								if (rObject.keys > modalConsole.keys) {
