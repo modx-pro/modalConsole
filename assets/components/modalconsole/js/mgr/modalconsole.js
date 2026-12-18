@@ -216,7 +216,7 @@ let modalConsoleWindow = function (config) {
 								try {
 									var rObject = JSON.parse(response.responseText);
 								} catch (Error) {
-									el.update(response.responseText);
+									el.update(Ext.util.Format.htmlEncode(response.responseText));
 									console.warn(Error.message);
 									return;
 								}
@@ -225,17 +225,22 @@ let modalConsoleWindow = function (config) {
 									const output = this.formatResult(modalConsole.result);
 									el.update(output);
 								} else {
-									MODx.msg.alert(_('error'), rObject.message, Ext.emptyFn);
+									const message = Ext.util.Format.htmlEncode(rObject.message || '');
+									const extra = rObject.output ? Ext.util.Format.htmlEncode(rObject.output) : '';
+									// Keep the raw text: formatResult() escapes it on every render.
+									modalConsole.result = rObject.message || '';
+									el.update(extra ? extra + '\n' + message : message);
+									MODx.msg.alert(_('error'), message, Ext.emptyFn);
 								}
 								// Если код новый
-								if (rObject.keys > modalConsole.keys) {
+								if (rObject.keys && rObject.keys > modalConsole.keys) {
 									Ext.getCmp('modalconsole-history-next').disable();
 									modalConsole.keys = rObject.keys;
 									modalConsole.current = rObject.keys.length - 1;
 									(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
 									(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
 								}
-								this.parseProfile(rObject);
+								if (rObject.profile) this.parseProfile(rObject);
 								if (el.collapsed) el.toggleCollapse();
 							}, this);
 							this.applyResultWrapClass();
@@ -373,7 +378,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							if (!modalConsole.init) this.init(response);
 							this.editor.setValue(response.code);
 						} else {
-							this.resultPanel.update(response.message);
+							this.resultPanel.update(Ext.util.Format.htmlEncode(response.message));
 						}
 					},
 					scope: this
@@ -424,7 +429,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							modalConsole.current = 0;
 							// this.editor.setValue("<?php\n");
 						} else {
-							MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 							// this.resultPanel.update(response.message);
 						}
 					},
@@ -432,7 +437,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 				},
 				failure: {
 					fn: function (response) {
-						MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+						MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 					}
 				}
 			}
@@ -527,7 +532,8 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		}
 	},
 	formatResult: function (output) {
-		return this.getFormatCodeState() ? '<pre>' + output + '</pre>' : output;
+		const text = Ext.util.Format.htmlEncode(output == null ? '' : String(output));
+		return this.getFormatCodeState() ? '<pre>' + text + '</pre>' : text;
 	},
 	openFile: function() {
 		if (this.dialog) this.dialog.destroy();
@@ -541,7 +547,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							const code = response.a.result.message ? response.a.result.message : '<?php\n';
 							this.editor.setValue(code);
 						} else {
-							MODx.msg.alert(_('error'), response.a.result.message, Ext.emptyFn);
+							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.a.result.message), Ext.emptyFn);
 						}
 					}, scope: this
 				},
@@ -570,14 +576,14 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 										? response.object.filename
 										: (response.filename || '');
 								} else {
-									MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+									MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 								}
 							},
 							scope: this
 						},
 						failure: {
 							fn: function (response) {
-								MODx.msg.alert(_('error'), response.message, Ext.emptyFn);
+								MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 							}
 						}
 					}
@@ -706,7 +712,7 @@ modalConsole.combo.Files = function(config) {
 						} catch (e) {
 							console.warn(e.message);
 						}
-						MODx.msg.alert(_('error'), message, Ext.emptyFn);
+						MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(message), Ext.emptyFn);
 					}}
 			}
 		})
