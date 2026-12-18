@@ -15,15 +15,26 @@ switch ($modx->event->name) {
                 '{assets_path}' => MODX_ASSETS_PATH,
                 '{base_path}' => MODX_BASE_PATH,
             );
+            $assetsUrl = str_replace(array_keys($replace), array_values($replace), $assetsUrl);
 
-            $css = (string)$modx->getOption('modalconsole_cssUrl', null, $assetsUrl.'css/mgr/modalconsole.css');
-            $css = str_replace(array_keys($replace), array_values($replace), $css);
-            if ($css) $modx->controller->addCss($css);
+            // The old cssFile/jsFile names were never registered, but could exist
+            // as manual overrides; only use them when the new setting is absent.
+            $css = $modx->getOption('modalconsole_cssUrl', null, null);
+            if ($css === null) {
+                $css = $modx->getOption('modalconsole_cssFile', null, $assetsUrl.'css/mgr/modalconsole.css');
+            }
+            $css = trim(str_replace(array_keys($replace), array_values($replace), (string)$css));
+            if ($css !== '') {
+                $modx->controller->addCss(htmlspecialchars($css, ENT_QUOTES, 'UTF-8'));
+            }
 
-            $js = (string)$modx->getOption('modalconsole_jsUrl', null, $assetsUrl.'js/mgr/modalconsole.js');
-            $js = str_replace(array_keys($replace), array_values($replace), $js);
-            if ($js) {
-                $modx->controller->addJavascript($js);
+            $js = $modx->getOption('modalconsole_jsUrl', null, null);
+            if ($js === null) {
+                $js = $modx->getOption('modalconsole_jsFile', null, $assetsUrl.'js/mgr/modalconsole.js');
+            }
+            $js = trim(str_replace(array_keys($replace), array_values($replace), (string)$js));
+            if ($js !== '') {
+                $modx->controller->addJavascript(htmlspecialchars($js, ENT_QUOTES, 'UTF-8'));
                 // The inline config needs modalConsole from the JS file above.
                 $config = array(
                     'connectorUrl' => $assetsUrl.'connector.php',
