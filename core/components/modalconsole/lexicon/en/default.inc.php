@@ -35,3 +35,6 @@ $_lang['modalconsole_err_file_nf'] = 'File is not found!';
 $_lang['modalconsole_err_path_nf'] = 'Files path it not found!';
 $_lang['modalconsole_err_path_nw'] = 'Files path is not writable!';
 $_lang['modalconsole_err_save_file'] = 'Error when trying to save the file!';
+$_lang['modalconsole_err_file_exists'] = 'A file with this name already exists';
+$_lang['modalconsole_confirm_overwrite'] = 'Overwrite the existing file?';
+$_lang['modalconsole_saved'] = 'File saved';

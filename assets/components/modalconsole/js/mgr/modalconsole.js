@@ -625,35 +625,53 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	saveFile: function() {
 		Ext.MessageBox.prompt(_('save'), _('modalconsole_enter_filename'), function(res, input) {
 			if (res == 'ok') {
-				MODx.Ajax.request({
-					url: modalConsole.config.connectorUrl,
-					params: {
-						action: 'savefile',
-						code: this.getCode(),
-						filename: input
-					},
-					listeners: {
-						success: {
-							fn: function (response) {
-								if (response.success) {
-									modalConsole.fileName = response.object && response.object.filename
-										? response.object.filename
-										: (response.filename || '');
-								} else {
-									MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
-								}
-							},
-							scope: this
-						},
-						failure: {
-							fn: function (response) {
-								MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
-							}
-						}
-					}
-				});
+				this.doSave(input, false);
 			}
 		}, this, false, modalConsole.fileName || '');
+	},
+	doSave: function(fileName, overwrite) {
+		MODx.Ajax.request({
+			url: modalConsole.config.connectorUrl,
+			params: {
+				action: 'savefile',
+				code: this.getCode(),
+				filename: fileName,
+				overwrite: overwrite ? 1 : 0
+			},
+			listeners: {
+				success: {
+					fn: this.handleSaveResponse,
+					scope: this
+				},
+				failure: {
+					// MODx.Ajax shows the error itself, an alert here would duplicate it.
+					fn: function (response) {}
+				}
+			}
+		});
+	},
+	handleSaveResponse: function(response) {
+		if (response.object && response.object.exists) {
+			const question = _('modalconsole_confirm_overwrite') + ' ' + response.object.filename;
+			Ext.MessageBox.confirm(_('warning'), Ext.util.Format.htmlEncode(question), function (btn) {
+				if (btn === 'yes') this.doSave(response.object.filename, true);
+			}, this);
+			return;
+		}
+		if (response.success) {
+			modalConsole.fileName = response.object && response.object.filename
+				? response.object.filename
+				: (response.filename || '');
+			MODx.msg.status({
+				title: _('success'),
+				message: Ext.util.Format.htmlEncode(response.message || _('modalconsole_saved')),
+				dontHide: false
+			});
+			const combo = Ext.getCmp('modalconsole-combo-files');
+			if (combo && combo.store) combo.store.reload();
+		} else {
+			MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
+		}
 	}
 });
 
