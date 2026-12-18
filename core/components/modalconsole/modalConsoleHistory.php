@@ -64,8 +64,10 @@ class modalConsoleHistory
 
     public function getLastItem($default = '')
     {
-        end($this->items);
-        return $this->getItem(key($this->items), $default);
+        if (empty($this->items)) {
+            return $default;
+        }
+        return $this->getItem(array_key_last($this->items), $default);
     }
 
     public function getKeys()

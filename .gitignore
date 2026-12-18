@@ -1,2 +1,6 @@
 .idea
 config.core.php
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/.phpunit.result.cache
