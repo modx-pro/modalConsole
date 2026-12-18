@@ -5,6 +5,7 @@
 - Files: the files path is created on install, {core_path} placeholders are expanded and user/user group settings are honored.
 - Files: saving, loading and listing validate the path and file names and report errors to the user.
 - JSON responses no longer break on invalid UTF-8.
+- Permissions: the console permission is registered and granted to the Administrator policy.
 
 1.1.3-pl
 ==============
