@@ -176,7 +176,11 @@ let modalConsoleWindow = function (config) {
 			checked: this.initFormatResultState(),
 			listeners: {
 				check: function(o, value) {
-					this.resultPanel.update(this.formatResult(modalConsole.result));
+					if (modalConsole.result) {
+						this.resultPanel.update(this.formatResult(modalConsole.result));
+					} else {
+						this.setEmptyResult();
+					}
 					this.setFormatResultState(value);
 				},
 				scope: this
@@ -229,36 +233,50 @@ let modalConsoleWindow = function (config) {
 						fn: function(el) {
 							el.getUpdater().on('update',function(result, response) {
 								try {
-									var rObject = JSON.parse(response.responseText);
-								} catch (Error) {
-									el.update(Ext.util.Format.htmlEncode(response.responseText));
-									console.warn(Error.message);
-									return;
+									let rObject;
+									try {
+										rObject = JSON.parse(response.responseText);
+									} catch (Error) {
+										el.update(Ext.util.Format.htmlEncode(response.responseText));
+										console.warn(Error.message);
+										return;
+									}
+									if (rObject.success) {
+										modalConsole.result = rObject.output;
+										const output = this.formatResult(modalConsole.result);
+										el.update(output);
+									} else {
+										const message = Ext.util.Format.htmlEncode(rObject.message || '');
+										const extra = rObject.output ? Ext.util.Format.htmlEncode(rObject.output) : '';
+										// Keep the raw text: formatResult() escapes it on every render.
+										modalConsole.result = rObject.message || '';
+										el.update(extra ? extra + '\n' + message : message);
+										MODx.msg.alert(_('error'), message, Ext.emptyFn);
+									}
+									// Если код новый
+									if (rObject.keys && rObject.keys > modalConsole.keys) {
+										Ext.getCmp('modalconsole-history-next').disable();
+										modalConsole.keys = rObject.keys;
+										modalConsole.current = rObject.keys.length - 1;
+										(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
+										(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
+									}
+									if (rObject.profile) this.parseProfile(rObject);
+									if (el.collapsed) el.toggleCollapse();
+								} finally {
+									this.finishExecution();
 								}
-								if (rObject.success) {
-									modalConsole.result = rObject.output;
-									const output = this.formatResult(modalConsole.result);
-									el.update(output);
-								} else {
-									const message = Ext.util.Format.htmlEncode(rObject.message || '');
-									const extra = rObject.output ? Ext.util.Format.htmlEncode(rObject.output) : '';
-									// Keep the raw text: formatResult() escapes it on every render.
-									modalConsole.result = rObject.message || '';
-									el.update(extra ? extra + '\n' + message : message);
-									MODx.msg.alert(_('error'), message, Ext.emptyFn);
-								}
-								// Если код новый
-								if (rObject.keys && rObject.keys > modalConsole.keys) {
-									Ext.getCmp('modalconsole-history-next').disable();
-									modalConsole.keys = rObject.keys;
-									modalConsole.current = rObject.keys.length - 1;
-									(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
-									(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
-								}
-								if (rObject.profile) this.parseProfile(rObject);
-								if (el.collapsed) el.toggleCollapse();
+							}, this);
+							el.getUpdater().on('failure', function (updater, response) {
+								const status = response && response.status
+									? (response.status + ' ' + (response.statusText || '')).trim()
+									: '';
+								const message = _('error') + (status ? ': ' + status : '');
+								el.update('<div class="modalconsole-empty">' + Ext.util.Format.htmlEncode(message) + '</div>');
+								this.finishExecution();
 							}, this);
 							this.applyResultWrapClass();
+							if (!el.body.dom.innerHTML.trim()) this.setEmptyResult();
 						}
 					}
 					,scope: this
@@ -278,20 +296,20 @@ let modalConsoleWindow = function (config) {
 		buttons: [{
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-queries',
-			tagTitle: 'SQL queries',
-			profileName: 'Queries',
+			tagTitle: _('modalconsole_profile_queries_title'),
+			profileName: _('modalconsole_profile_queries'),
 			initValue: '0'
 		}, {
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-time',
-			tagTitle: 'SQL time / PHP time / Total time',
-			profileName: 'Time',
+			tagTitle: _('modalconsole_profile_time_title'),
+			profileName: _('modalconsole_profile_time'),
 			initValue: '0 ms / 0 ms / 0 ms'
 		}, {
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-memory',
-			tagTitle: 'Current memory / Memory peak',
-			profileName: 'Memory',
+			tagTitle: _('modalconsole_profile_memory_title'),
+			profileName: _('modalconsole_profile_memory'),
 			initValue: '0 B / 0 B'
 		}, '->' , {
 			xtype: 'xcheckbox',
@@ -314,6 +332,7 @@ let modalConsoleWindow = function (config) {
 		}, {
 			text: _("modalconsole_btn_execute") ? _("modalconsole_btn_execute") : 'Execute',
 			cls: 'modalconsole-window-btn modalconsole-exec-btn',
+			id: 'modalconsole-execute',
 			handler: function () {this.execute();},
 			tooltipType: 'title',
 			tooltip: '<ctrl>+<Enter>',
@@ -358,6 +377,7 @@ let modalConsoleWindow = function (config) {
 };
 Ext.extend(modalConsoleWindow, MODx.Window, {
 	profileKeys: ['queries', 'time', 'memory'],
+	executing: false,
 	init: function(response) {
 		switch (response.keys.length) {
 			case 0:
@@ -408,7 +428,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	},
 	clearContent: function(){
 		this.editor.setValue('<?php\n');
-		this.resultPanel.update('');
+		this.setEmptyResult();
 		modalConsole.result = '';
 		this.resetProfile();
 	},
@@ -450,7 +470,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							modalConsole.keys = [];
 							modalConsole.current = 0;
 							this.editor.setValue('<?php\n');
-							this.resultPanel.update('');
+							this.setEmptyResult();
 							modalConsole.result = '';
 							this.resetProfile();
 						} else {
@@ -472,20 +492,37 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		return this.editor.getValue().trim();
 	},
 	execute: function() {
-		//this.resultPanel.el.mask(_('working'));
-		const code = this.getCode();
-		if (code) {
-			let updater = this.resultPanel.getUpdater();
-			updater.timeout = 0;
-			updater.update({
-				url: modalConsole.config.connectorUrl,
-				params:{
-					action: 'exec',
-					code: code,
-					save: +this.getSaveCodeState()
-				}
-			});
+		if (this.executing) {
+			return;
 		}
+		const code = this.getCode();
+		if (!code) {
+			return;
+		}
+		this.executing = true;
+		const btn = Ext.getCmp('modalconsole-execute');
+		if (btn) btn.disable();
+		if (this.resultPanel.el) this.resultPanel.el.mask(_('modalconsole_working'));
+		let updater = this.resultPanel.getUpdater();
+		// 5 minutes: long scripts are fine, a hung request cannot block the console forever.
+		updater.timeout = 300000;
+		updater.update({
+			url: modalConsole.config.connectorUrl,
+			params:{
+				action: 'exec',
+				code: code,
+				save: +this.getSaveCodeState()
+			}
+		});
+	},
+	finishExecution: function() {
+		this.executing = false;
+		if (this.resultPanel.el) this.resultPanel.el.unmask();
+		const btn = Ext.getCmp('modalconsole-execute');
+		if (btn) btn.enable();
+	},
+	setEmptyResult: function() {
+		this.resultPanel.update('<div class="modalconsole-empty">' + _('modalconsole_result_empty') + '</div>');
 	},
 	parseProfile: function (result) {
 		this.profileKeys.forEach(function (key) {
