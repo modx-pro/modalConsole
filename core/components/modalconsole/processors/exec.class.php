@@ -147,21 +147,18 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
                 $this->formatTime(abs($totalTime - $sqlTime)),
                 $this->formatTime($totalTime)
             ),
+            // Absolute values: the peak already includes the MODX bootstrap,
+            // so a difference of two peaks is almost always zero.
             "memory" => sprintf(
                 '%s / %s',
-                $this->formatMemory($this->getDiffMemory($this->memory)),
-                $this->formatMemory($this->getDiffMemory($this->memoryPeak))
+                $this->formatMemory($this->memory['after']),
+                $this->formatMemory($this->memoryPeak['after'])
             ),
         ];
         return $result;
     }
 
     protected function getDiff($prop)
-    {
-        return $prop['after'] - $prop['before'];
-    }
-
-    protected function getDiffMemory($prop)
     {
         return $prop['after'] - $prop['before'];
     }
