@@ -1,6 +1,7 @@
 .idea
 config.core.php
 /vendor/
+/core/components/modalconsole/files/
 /composer.lock
 /.phpunit.cache/
 /.phpunit.result.cache

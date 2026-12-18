@@ -1,0 +1,7 @@
+.git
+.idea
+vendor
+node_modules
+composer.lock
+core/components/modalconsole/files
+assets/components/modalconsole/files

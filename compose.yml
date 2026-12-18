@@ -1,0 +1,90 @@
+name: modalconsole-dev
+
+services:
+  modx2:
+    build:
+      context: .
+      dockerfile: _build/docker/Dockerfile
+      args:
+        PHP_VERSION: "7.4"
+    restart: unless-stopped
+    environment:
+      MODX_VERSION: "2.8.8"
+      MODX_HTTP_HOST: "127.0.0.1"
+      MODX_ADMIN_USER: "admin"
+      MODX_ADMIN_PASSWORD: "modalconsole"
+      DB_HOST: "db2"
+      DB_NAME: "modx"
+      DB_USER: "modx"
+      DB_PASSWORD: "modx"
+    ports:
+      - "127.0.0.1:8052:80"
+    volumes:
+      - ./:/extra
+      - modx2:/var/www/html
+    depends_on:
+      db2:
+        condition: service_healthy
+
+  db2:
+    image: mariadb:10.6
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "modx"
+      MARIADB_USER: "modx"
+      MARIADB_PASSWORD: "modx"
+      MARIADB_ROOT_PASSWORD: "root"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - db2:/var/lib/mysql
+
+  modx3:
+    build:
+      context: .
+      dockerfile: _build/docker/Dockerfile
+      args:
+        PHP_VERSION: "8.2"
+    restart: unless-stopped
+    environment:
+      MODX_VERSION: "3.2.4"
+      MODX_HTTP_HOST: "localhost"
+      MODX_ADMIN_USER: "admin"
+      MODX_ADMIN_PASSWORD: "modalconsole"
+      DB_HOST: "db3"
+      DB_NAME: "modx"
+      DB_USER: "modx"
+      DB_PASSWORD: "modx"
+    ports:
+      - "127.0.0.1:8053:80"
+    volumes:
+      - ./:/extra
+      - modx3:/var/www/html
+    depends_on:
+      db3:
+        condition: service_healthy
+
+  db3:
+    image: mariadb:10.6
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "modx"
+      MARIADB_USER: "modx"
+      MARIADB_PASSWORD: "modx"
+      MARIADB_ROOT_PASSWORD: "root"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - db3:/var/lib/mysql
+
+volumes:
+  modx2:
+  db2:
+  modx3:
+  db3:
