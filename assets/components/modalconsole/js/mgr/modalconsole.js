@@ -540,6 +540,8 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 						if (response.a.result.success) {
 							const code = response.a.result.message ? response.a.result.message : '<?php\n';
 							this.editor.setValue(code);
+						} else {
+							MODx.msg.alert(_('error'), response.a.result.message, Ext.emptyFn);
 						}
 					}, scope: this
 				},

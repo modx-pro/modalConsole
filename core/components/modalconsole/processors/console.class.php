@@ -38,7 +38,10 @@ abstract class modalConsoleProcessor extends modProcessor
             'success' => $success,
             'message' => $message,
         ];
-        return json_encode(array_merge($result, $data));
+        return json_encode(
+            array_merge($result, $data),
+            JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR
+        );
     }
 
     public function getUserFolder($prefix = '', $postfix = DIRECTORY_SEPARATOR)

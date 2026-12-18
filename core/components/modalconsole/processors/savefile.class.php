@@ -19,7 +19,7 @@ class modalConsoleSaveFileProcessor extends modalConsoleProcessor
         }
         $file = $path . $fileName . '.php';
 
-        if ($code && file_put_contents($file, $code) === false) {
+        if (file_put_contents($file, $code, LOCK_EX) === false) {
             return $this->failure($this->modx->lexicon('modalconsole_err_save_file'));
         }
 

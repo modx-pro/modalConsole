@@ -5,9 +5,13 @@ class modalConsoleLoadFileProcessor extends modalConsoleProcessor
 {
     public function process()
     {
-        $filename = basename(trim($this->getProperty('file','')));
+        $filename = trim($this->getProperty('file',''));
 
-        if (empty($filename)) {
+        if ($filename === ''
+            || in_array($filename, array('.', '..'), true)
+            || strpbrk($filename, "/\\") !== false
+            || strpos($filename, "\0") !== false
+        ) {
             return $this->failure($this->modx->lexicon('modalconsole_err_file_ns'));
         }
         if (!$path = $this->getFilesPath()) {
@@ -16,7 +20,7 @@ class modalConsoleLoadFileProcessor extends modalConsoleProcessor
 
         $file = $path . $filename;
 
-        if (!file_exists($file)) {
+        if (!is_file($file)) {
             return $this->failure($this->modx->lexicon('modalconsole_err_file_nf'));
         }
         $code = @file_get_contents($file);

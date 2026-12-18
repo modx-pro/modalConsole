@@ -11,7 +11,9 @@ class modalConsoleGetFilesProcessor extends modalConsoleProcessor
 
         $files = array();
         foreach ((array)glob($path . '*.php') as $file) {
-            $files[] = array('filename' => basename($file));
+            if (is_file($file)) {
+                $files[] = array('filename' => basename($file));
+            }
         }
 
         return $this->outputArray($files);

@@ -34,6 +34,9 @@ if ($transport->xpdo) {
                 $modx->log($modx::LOG_LEVEL_ERROR, 'modalConsole: could not create files path ' . $path);
                 $success = false;
             }
+            if (is_dir($path) && !file_exists($path . 'index.html')) {
+                @file_put_contents($path . 'index.html', '');
+            }
             break;
 
         case $transport::ACTION_UNINSTALL:
