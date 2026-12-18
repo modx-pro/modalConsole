@@ -21,8 +21,21 @@ abstract class modalConsoleProcessor extends modProcessor
 
     public function initialize()
     {
-        $this->code = preg_replace('/^\s*<\?(php)?\s*/mi', '', $this->getProperty('code', ''));
+        $this->code = (string)$this->getProperty('code', '');
+        // A whole short-echo template expression: drop the closing tag as well.
+        $shortEcho = false;
+        if (substr_count($this->code, '?>') === 1 && preg_match('/^\s*<\?=.*\?>\s*$/s', $this->code)) {
+            $this->code = preg_replace('/\?>\s*$/', '', $this->code, 1);
+            $shortEcho = true;
+        }
+        // Only the leading tag: a later open tag may be part of a string or heredoc.
+        $this->code = preg_replace('/^\s*<\?=\s*/', 'echo ', $this->code, 1);
+        $this->code = preg_replace('/^\s*<\?(?:php\b)?\s*/i', '', $this->code, 1);
         $this->code = trim($this->code);
+        // The removed closing tag used to terminate the echoed expression.
+        if ($shortEcho && substr($this->code, -1) !== ';') {
+            $this->code .= ';';
+        }
         $this->limit = $this->getProperty('limit', $this->modx->getOption('modalconsole_history_limit', null, 20));
         if (!class_exists('modalConsoleHistory')) {
             $errormsg = 'Class "modalConsoleHistory" is not found!';

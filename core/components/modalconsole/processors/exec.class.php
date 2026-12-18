@@ -104,9 +104,7 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
             $output .= ($output !== '' ? "\n" : '') . implode("\n", $warnings);
         }
         // A false return value is a valid result, not an error.
-        if (is_string($result) && $result !== '') {
-            $output .= $result;
-        }
+        $output = $this->appendResult($output, $result);
 
         if ($this->history && $this->getProperty('save', false)) {
             $this->history->addItem(md5($this->code), $this->code)->save();
@@ -169,6 +167,33 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
     protected function formatNumber($value, $decimals)
     {
         return rtrim(rtrim(sprintf('%.' . $decimals . 'F', $value), '0'), '.');
+    }
+
+    /**
+     * Appends a return value to the output, separated from previous text.
+     */
+    protected function appendResult($output, $result)
+    {
+        if ($result === null) {
+            return $output;
+        }
+        if (is_bool($result)) {
+            $text = $result ? 'true' : 'false';
+        } elseif (is_float($result)) {
+            // Casting a float to string depends on the locale on PHP 7.4.
+            $text = $this->formatNumber($result, 14);
+        } elseif (is_scalar($result)) {
+            $text = (string)$result;
+        } else {
+            $text = print_r($result, true);
+        }
+        if ($text === '') {
+            return $output;
+        }
+        if ($output !== '' && substr($output, -1) !== "\n") {
+            $output .= "\n";
+        }
+        return $output . $text;
     }
 
     protected function formatMemory($bytes)
