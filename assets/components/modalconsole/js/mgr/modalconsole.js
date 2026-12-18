@@ -22,14 +22,16 @@ Ext.extend(modalConsole, Ext.Component, {
 			if (this.window.getHeight() < 200) {
 				this.window.setHeight(document.body.clientHeight-55);
 			}
-			this.window.el.setTop(-this.window.getHeight()).setVisible(true, false);
+			this.window.el.setTop(-this.window.getHeight());
+			this.window._modalVisible = false;
 		}
-		if (!this.window.isVisible) {
-			this.window.isVisible = true;
+		if (!this.window._modalVisible) {
+			this.window._modalVisible = true;
+			this.window.show();
 			this.window.el.addClass('visible').setOpacity(1, {duration: .7, easing: 'easeIn'});
 			// this.window.editor.getEl().focus(1000);
 		} else {
-			this.window.isVisible = false;
+			this.window._modalVisible = false;
 			this.window.el.removeClass('visible').setOpacity(0.5, {duration: .7, easing: 'easeIn'}).setTop(-this.window.getHeight());
 		}
 	},
@@ -54,7 +56,6 @@ let modalConsoleWindow = function (config) {
 		autoScroll: false,
 		// closeAction: 'hide',
 		hideMode: 'display',
-		isVisible: false,
 		tools: [],
 		tbar: [{
 			xtype: 'button',
@@ -203,7 +204,7 @@ let modalConsoleWindow = function (config) {
 				// title: '',
 				region: 'east',
 				id: 'modalconsole-result',
-				width: 100,
+				width: 450,
 				split: true,
 				collapsible: false,
 				minSize: 5,
@@ -318,13 +319,10 @@ let modalConsoleWindow = function (config) {
 				w.el.setTop(55);
 			},
 			'hide': function () {
-				modalConsole.toggle();
-			},
-			'render': function(w) {
-				let el = w.el.select('.x-tool-close').first();
-				el.on('click', function (e) {
-					modalConsole.toggle();
-				});
+				// Keep the toggle state in sync when the window is hidden by Ext.
+				if (modalConsole.window) {
+					modalConsole.window._modalVisible = false;
+				}
 			},
 			'beforerender': function(w) {
 				this.codePanel = Ext.getCmp('modalconsole-code');
@@ -395,6 +393,13 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		this.editor.setValue('<?php\n');
 		this.resultPanel.update('');
 		modalConsole.result = '';
+		this.resetProfile();
+	},
+	resetProfile: function(){
+		['queries', 'time', 'memory'].forEach(function (key) {
+			const p = Ext.getCmp('modalconsole-result-' + key);
+			if (p) p.parseData().update(p.html);
+		});
 	},
 	historyPrev: function(){
 		Ext.getCmp('modalconsole-history-next').enable();
@@ -427,7 +432,10 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							Ext.getCmp('modalconsole-history-clear').disable();
 							modalConsole.keys = [];
 							modalConsole.current = 0;
-							// this.editor.setValue("<?php\n");
+							this.editor.setValue('<?php\n');
+							this.resultPanel.update('');
+							modalConsole.result = '';
+							this.resetProfile();
 						} else {
 							MODx.msg.alert(_('error'), Ext.util.Format.htmlEncode(response.message), Ext.emptyFn);
 							// this.resultPanel.update(response.message);
@@ -485,7 +493,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		return state;
 	},
 	initFormatCodeState: function() {
-		let state = Ext.util.Cookies.get('modalconsoleFormatCode');
+		let state = Ext.util.Cookies.get('modalconsoleFormatResult');
 		if (state === null) {
 			state = this.setFormatCodeState(true);
 		}
