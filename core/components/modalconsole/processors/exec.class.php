@@ -12,34 +12,76 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
 
     public function process()
     {
+        $level = ob_get_level();
         ob_start();
         $this->snapshot('before');
 
+        $result = null;
         $error = null;
         $warnings = array();
-        // MODX catches PHP warnings itself, so collect them for the output.
+        $evalDone = false;
+        $sanitize = function ($message) {
+            return str_replace(
+                array(MODX_BASE_PATH, MODX_CORE_PATH, MODX_ASSETS_PATH),
+                array('{base_path}', '{core_path}', '{assets_path}'),
+                (string)$message
+            );
+        };
+
+        // Fatal errors are not catchable, so return valid JSON from shutdown.
+        register_shutdown_function(function () use (&$evalDone, $level, $sanitize) {
+            if ($evalDone) {
+                return;
+            }
+            $last = error_get_last();
+            $fatal = array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR);
+            if (!$last || !in_array($last['type'], $fatal, true)) {
+                return;
+            }
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+            echo json_encode(
+                array('success' => false, 'message' => $sanitize($last['message'])),
+                JSON_INVALID_UTF8_SUBSTITUTE
+            );
+        });
+
         set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            // Keep @ and error_reporting() semantics.
+            if (!(error_reporting() & $errno)) {
+                return false;
+            }
             $warnings[] = $errstr;
             return true;
         });
         try {
             $result = modalConsoleEval($this->modx, $this->code);
         } catch (\Throwable $e) {
-            $error = $e->getMessage();
+            if ($e instanceof \CompileError) {
+                $error = $e->getMessage() . ' (line ' . $e->getLine() . ')';
+            } elseif ($e->getMessage() !== '') {
+                $error = $e->getMessage();
+            } else {
+                $error = get_class($e);
+            }
         } finally {
+            // If the executed code changed the handler stack, this restores one level only.
             restore_error_handler();
+            $evalDone = true;
         }
 
         $this->snapshot('after');
-        $output = ob_get_clean();
-        if ($output === false) {
-            $output = '';
-        }
-
-        if ($error !== null) {
-            return $this->response(false, $error);
+        // Close every buffer the executed code left open, ours included.
+        $output = '';
+        while (ob_get_level() > $level) {
+            $chunk = ob_get_clean();
+            if ($chunk !== false) {
+                $output = $chunk . $output;
+            }
         }
         if (!empty($warnings)) {
+            $warnings = array_map($sanitize, $warnings);
             $output .= ($output !== '' ? "\n" : '') . implode("\n", $warnings);
         }
         // A false return value is a valid result, not an error.
@@ -47,11 +89,21 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
             $output .= $result;
         }
 
-        if ($this->getProperty('save', false)) {
+        if ($this->history && $this->getProperty('save', false)) {
             $this->history->addItem(md5($this->code), $this->code)->save();
         }
 
-        return $this->response(true, '', array_merge(['output' => $output, 'keys' => $this->history->getKeys()], ['profile' => $this->prepareResult()]));
+        $data = array(
+            'output' => $output,
+            'keys' => $this->history ? $this->history->getKeys() : array(),
+            'profile' => $this->prepareResult(),
+        );
+
+        if ($error !== null) {
+            return $this->response(false, $sanitize($error), $data);
+        }
+
+        return $this->response(true, '', $data);
     }
 
     public function snapshot($key)

@@ -225,19 +225,21 @@ let modalConsoleWindow = function (config) {
 									const output = this.formatResult(modalConsole.result);
 									el.update(output);
 								} else {
-									const message = Ext.util.Format.htmlEncode(rObject.message);
-									el.update(message);
+									const message = Ext.util.Format.htmlEncode(rObject.message || '');
+									const extra = rObject.output ? Ext.util.Format.htmlEncode(rObject.output) : '';
+									modalConsole.result = message;
+									el.update(extra ? extra + '\n' + message : message);
 									MODx.msg.alert(_('error'), message, Ext.emptyFn);
 								}
 								// Если код новый
-								if (rObject.keys > modalConsole.keys) {
+								if (rObject.keys && rObject.keys > modalConsole.keys) {
 									Ext.getCmp('modalconsole-history-next').disable();
 									modalConsole.keys = rObject.keys;
 									modalConsole.current = rObject.keys.length - 1;
 									(rObject.keys.length > 0) ? Ext.getCmp('modalconsole-history-clear').enable() : Ext.getCmp('modalconsole-history-clear').disable();
 									(rObject.keys.length > 1) ? Ext.getCmp('modalconsole-history-prev').enable() : Ext.getCmp('modalconsole-history-prev').disable();
 								}
-								this.parseProfile(rObject);
+								if (rObject.profile) this.parseProfile(rObject);
 								if (el.collapsed) el.toggleCollapse();
 							}, this);
 							this.applyResultWrapClass();
