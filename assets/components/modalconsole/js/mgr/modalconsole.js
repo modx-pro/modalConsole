@@ -286,13 +286,13 @@ let modalConsoleWindow = function (config) {
 			id: 'modalconsole-result-time',
 			tagTitle: 'SQL time / PHP time / Total time',
 			profileName: 'Time',
-			initValue: '0 s / 0 s / 0 s'
+			initValue: '0 ms / 0 ms / 0 ms'
 		}, {
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-memory',
 			tagTitle: 'Current memory / Memory peak',
 			profileName: 'Memory',
-			initValue: '0 MB / 0 MB'
+			initValue: '0 B / 0 B'
 		}, '->' , {
 			xtype: 'xcheckbox',
 			boxLabel: _('modalconsole_wrap_lines'),

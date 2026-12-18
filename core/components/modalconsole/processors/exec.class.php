@@ -136,15 +136,24 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
 
     public function prepareResult()
     {
-        $totalTime = round($this->getDiff($this->time), 3);
+        $totalTime = $this->getDiff($this->time);
         $sqlTime = $this->getDiff($this->queryTime);
 
         $result = [
             "queries" => $this->getDiff($this->queries),
-            //"SQL time" => sprintf("%2.3f s", $sqlTime),
-            "time" => sprintf("%2.3f s / %2.3f s / %2.3f s", $sqlTime, abs($totalTime - $sqlTime), $totalTime),
-//            "totaltime" => sprintf("%2.3f s", $totalTime),
-            "memory" => sprintf("%2.3f MB / %2.3f MB", $this->getDiffMemory($this->memory), $this->getDiffMemory($this->memoryPeak)),
+            "time" => sprintf(
+                '%s / %s / %s',
+                $this->formatTime($sqlTime),
+                $this->formatTime(abs($totalTime - $sqlTime)),
+                $this->formatTime($totalTime)
+            ),
+            // Absolute values: the peak already includes the MODX bootstrap,
+            // so a difference of two peaks is almost always zero.
+            "memory" => sprintf(
+                '%s / %s',
+                $this->formatMemory($this->memory['after']),
+                $this->formatMemory($this->memoryPeak['after'])
+            ),
         ];
         return $result;
     }
@@ -154,9 +163,36 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
         return $prop['after'] - $prop['before'];
     }
 
-    protected function getDiffMemory($prop)
+    /**
+     * Locale independent number formatting (PHP 7.4 casts floats by locale).
+     */
+    protected function formatNumber($value, $decimals)
     {
-        return round(($prop['after'] - $prop['before']) / 1048576, 2);
+        return rtrim(rtrim(sprintf('%.' . $decimals . 'F', $value), '0'), '.');
+    }
+
+    protected function formatMemory($bytes)
+    {
+        $sign = $bytes < 0 ? '-' : '';
+        $bytes = abs((int)$bytes);
+        if ($bytes < 1024) {
+            return $sign . $bytes . ' B';
+        }
+        $kb = round($bytes / 1024, 1);
+        if ($kb < 1024) {
+            return $sign . $this->formatNumber($kb, 1) . ' KB';
+        }
+        return $sign . $this->formatNumber($bytes / 1048576, 2) . ' MB';
+    }
+
+    protected function formatTime($seconds)
+    {
+        $seconds = (float)$seconds;
+        $ms = round($seconds * 1000, 1);
+        if (abs($ms) < 1000) {
+            return $this->formatNumber($ms, 1) . ' ms';
+        }
+        return $this->formatNumber($seconds, 3) . ' s';
     }
 }
 
