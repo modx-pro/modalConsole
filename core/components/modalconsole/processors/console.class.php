@@ -57,9 +57,11 @@ abstract class modalConsoleProcessor extends modProcessor
      */
     public function getFilesPath($create = false)
     {
+        // User and user group settings override the system setting.
+        $options = $this->modx->user ? $this->modx->user->getSettings() : array();
         $path = (string)$this->modx->getOption(
             'modalconsole_files_path',
-            null,
+            $options,
             '{core_path}components/modalconsole/files/'
         );
         $path = str_replace(
