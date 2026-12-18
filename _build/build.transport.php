@@ -40,7 +40,26 @@ $modx->initialize('mgr');
 $modx->setLogLevel(modX::LOG_LEVEL_INFO);
 $modx->setLogTarget('ECHO');
 $modx->getService('error', 'error.modError');
-$modx->loadClass('transport.modPackageBuilder', '', false, true);
+
+// MODX 3 uses namespaced classes; keep the legacy names this build relies on.
+$classAliases = array(
+    'MODX\Revolution\modCategory' => 'modCategory',
+    'MODX\Revolution\modPlugin' => 'modPlugin',
+    'MODX\Revolution\modPluginEvent' => 'modPluginEvent',
+    'MODX\Revolution\modSystemSetting' => 'modSystemSetting',
+    'MODX\Revolution\Transport\modPackageBuilder' => 'modPackageBuilder',
+    'MODX\Revolution\Transport\modTransportPackage' => 'modTransportPackage',
+);
+foreach ($classAliases as $modern => $legacy) {
+    if (!class_exists($legacy) && class_exists($modern)) {
+        class_alias($modern, $legacy);
+    }
+}
+unset($classAliases, $modern, $legacy);
+
+if (!class_exists('modPackageBuilder')) {
+    $modx->loadClass('transport.modPackageBuilder', '', false, true);
+}
 if (!XPDO_CLI_MODE) {
 	echo '<pre>';
 }
@@ -189,14 +208,22 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
 	$versionSignature = explode('.', $sig[1]);
 
 	/* @var modTransportPackage $package */
-	if (!$package = $modx->getObject('transport.modTransportPackage', array('signature' => $signature))) {
-		$package = $modx->newObject('transport.modTransportPackage');
+	$packageClass = class_exists('MODX\Revolution\Transport\modTransportPackage')
+		? 'MODX\Revolution\Transport\modTransportPackage'
+		: 'transport.modTransportPackage';
+	$workspaceClass = class_exists('MODX\Revolution\modWorkspace')
+		? 'MODX\Revolution\modWorkspace'
+		: 'modWorkspace';
+	$workspace = $modx->getObject($workspaceClass, array('active' => 1));
+	$workspaceId = $workspace ? $workspace->get('id') : 1;
+	if (!$package = $modx->getObject($packageClass, array('signature' => $signature))) {
+		$package = $modx->newObject($packageClass);
 		$package->set('signature', $signature);
 		$package->fromArray(array(
 			'created' => date('Y-m-d h:i:s'),
 			'updated' => null,
 			'state' => 1,
-			'workspace' => 1,
+			'workspace' => $workspaceId,
 			'provider' => 0,
 			'source' => $signature . '.transport.zip',
 			'package_name' => $sig[0],
@@ -218,7 +245,8 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
 	}
 
 	if ($package->install()) {
-		$modx->runProcessor('system/clearcache');
+		// refresh() works on both MODX 2 and MODX 3, unlike the processor path.
+		$modx->cacheManager->refresh();
 	}
 }
 if (!empty($_GET['download'])) {
