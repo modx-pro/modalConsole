@@ -1,0 +1,15 @@
+{
+    "name": "modx-pro/modalconsole",
+    "description": "Modal PHP console for the MODX manager.",
+    "type": "modx-extra",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0 || ^12.0"
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
