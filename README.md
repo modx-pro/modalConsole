@@ -75,6 +75,26 @@ php build.transport.php
 The package zip is written to `core/packages/`. See the
 [changelog](core/components/modalconsole/docs/changelog.txt) for the release history.
 
+### Docker dev stand
+
+`compose.yml` runs two ready MODX sites with modalConsole installed from this repository:
+
+- MODX 2.8.8 / PHP 7.4 - http://localhost:8052
+- MODX 3.2.4 / PHP 8.2 - http://localhost:8053
+
+```bash
+docker compose up -d
+```
+
+Manager credentials: `admin` / `modalconsole`. The component directories are symlinked into both installations, so code edits are picked up without reinstalling. The first start downloads and installs MODX, so it takes a few minutes.
+
+### Tests
+
+```bash
+composer install
+composer test
+```
+
 ## Contributing
 
 Ideas, improvements and bug reports are welcome in
