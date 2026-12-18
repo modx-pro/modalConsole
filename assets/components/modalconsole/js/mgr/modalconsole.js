@@ -238,6 +238,7 @@ let modalConsoleWindow = function (config) {
 								this.parseProfile(rObject);
 								if (el.collapsed) el.toggleCollapse();
 							}, this);
+							this.applyResultWrapClass();
 						}
 					}
 					,scope: this
@@ -319,7 +320,6 @@ let modalConsoleWindow = function (config) {
 				el.on('click', function (e) {
 					modalConsole.toggle();
 				});
-				this.applyResultWrapClass();
 			},
 			'beforerender': function(w) {
 				this.codePanel = Ext.getCmp('modalconsole-code');
@@ -502,7 +502,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	},
 	getWrapLinesState: function() {
 		let c = Ext.getCmp('modalconsole-wrap-lines');
-		if (c) {
+		if (c && c.checked !== undefined) {
 			return c.checked;
 		}
 		let s = Ext.util.Cookies.get('modalconsoleWrapLines');

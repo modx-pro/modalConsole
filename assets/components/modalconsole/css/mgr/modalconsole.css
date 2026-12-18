@@ -70,7 +70,6 @@
 #modalconsole-result.modalconsole-result--wrap .x-panel-body,
 #modalconsole-result.modalconsole-result--wrap pre {
 	white-space: pre-wrap;
-	word-break: break-word;
 	overflow-wrap: break-word;
 }
 #modalconsole-editor {
