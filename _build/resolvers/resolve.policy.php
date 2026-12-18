@@ -13,10 +13,6 @@ if (empty($transport->xpdo)) {
 $modx =& $transport->xpdo;
 $action = isset($options[$transport::PACKAGE_ACTION]) ? $options[$transport::PACKAGE_ACTION] : '';
 
-if ($action !== $transport::ACTION_INSTALL && $action !== $transport::ACTION_UPGRADE) {
-    return true;
-}
-
 $classes = array(
     'template' => class_exists('MODX\Revolution\modAccessPolicyTemplate')
         ? 'MODX\Revolution\modAccessPolicyTemplate'
@@ -29,10 +25,49 @@ $classes = array(
         : 'modAccessPolicy',
 );
 
+/**
+ * Returns the policy data as an array, or null when the value is broken.
+ */
+$getPolicyData = function ($policy) use ($modx) {
+    $data = $policy->get('data');
+    if (!is_array($data) && is_string($data)) {
+        $data = $modx->fromJSON($data);
+    }
+    return is_array($data) ? $data : null;
+};
+
+if ($action === $transport::ACTION_UNINSTALL) {
+    $policy = $modx->getObject($classes['policy'], array('name' => 'Administrator'));
+    if ($policy) {
+        $data = $getPolicyData($policy);
+        if (is_array($data) && array_key_exists('console', $data)) {
+            unset($data['console']);
+            $policy->set('data', $data);
+            $policy->save();
+        }
+    }
+    $template = $modx->getObject($classes['template'], array('name' => 'AdministratorTemplate'));
+    if ($template) {
+        $permission = $modx->getObject($classes['permission'], array(
+            'template' => $template->get('id'),
+            'name' => 'console',
+        ));
+        if ($permission) {
+            $permission->remove();
+        }
+    }
+    $modx->cacheManager->flushPermissions();
+    return true;
+}
+
+if ($action !== $transport::ACTION_INSTALL && $action !== $transport::ACTION_UPGRADE) {
+    return true;
+}
+
 $template = $modx->getObject($classes['template'], array('name' => 'AdministratorTemplate'));
 if (!$template) {
-    $modx->log($modx::LOG_LEVEL_ERROR, 'modalConsole: AdministratorTemplate not found');
-    return false;
+    $modx->log($modx::LOG_LEVEL_WARN, 'modalConsole: AdministratorTemplate not found; grant the console permission manually');
+    return true;
 }
 
 $permission = $modx->getObject($classes['permission'], array(
@@ -54,16 +89,26 @@ if (!$permission) {
 }
 
 $policy = $modx->getObject($classes['policy'], array('name' => 'Administrator'));
-if ($policy) {
-    $data = $policy->get('data');
-    if (!is_array($data)) {
-        $data = array();
+if (!$policy) {
+    $modx->log($modx::LOG_LEVEL_WARN, 'modalConsole: Administrator policy not found; grant the console permission manually');
+    return true;
+}
+
+$data = $getPolicyData($policy);
+if ($data === null) {
+    $modx->log($modx::LOG_LEVEL_ERROR, 'modalConsole: Administrator policy data is invalid; grant the console permission manually');
+    return false;
+}
+
+if (empty($data['console'])) {
+    $data['console'] = true;
+    $policy->set('data', $data);
+    if (!$policy->save()) {
+        $modx->log($modx::LOG_LEVEL_ERROR, 'modalConsole: could not save the Administrator policy');
+        return false;
     }
-    if (empty($data['console'])) {
-        $data['console'] = true;
-        $policy->set('data', $data);
-        $policy->save();
-    }
+    // Logged-in users keep cached permissions until their session is refreshed.
+    $modx->cacheManager->flushPermissions();
 }
 
 return true;

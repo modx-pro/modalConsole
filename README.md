@@ -50,7 +50,7 @@ extension. Saved files can be loaded again through the file dialog.
 
 ## Permissions
 
-The package adds the `console` permission to the `AdministratorTemplate` and enables it in the `Administrator` policy. Sudo users always have access. Users without sudo need a user group policy that contains `console` - for example, a policy based on `AdministratorTemplate` with only that permission enabled.
+The package adds the `console` permission to the `AdministratorTemplate` and enables it in the `Administrator` policy. Sudo users always have access. Users without sudo need the `console` permission in a policy that is assigned to their user group for the `mgr` context - the simplest is to enable it in a policy they already use for manager access. After changing policies, users may need to log in again.
 
 ## System settings
 
