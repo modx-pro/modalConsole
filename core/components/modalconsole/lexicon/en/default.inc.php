@@ -12,6 +12,14 @@ $_lang['modalconsole_save_code'] = 'Remember';
 $_lang['modalconsole_title_save_code'] = 'Save the code in the history';
 $_lang['modalconsole_format_result'] = 'Format';
 $_lang['modalconsole_wrap_lines'] = 'Wrap lines';
+$_lang['modalconsole_working'] = 'Running...';
+$_lang['modalconsole_result_empty'] = 'The result will appear here.';
+$_lang['modalconsole_profile_queries'] = 'Queries';
+$_lang['modalconsole_profile_time'] = 'Time';
+$_lang['modalconsole_profile_memory'] = 'Memory';
+$_lang['modalconsole_profile_queries_title'] = 'SQL queries';
+$_lang['modalconsole_profile_time_title'] = 'SQL time / PHP time / Total time';
+$_lang['modalconsole_profile_memory_title'] = 'Current memory / Memory peak';
 $_lang['modalconsole_search_text'] = 'Name of php function';
 
 $_lang['modalconsole_file'] = 'File';

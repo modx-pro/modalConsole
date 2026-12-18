@@ -233,6 +233,7 @@ let modalConsoleWindow = function (config) {
 								} catch (Error) {
 									el.update(Ext.util.Format.htmlEncode(response.responseText));
 									console.warn(Error.message);
+									this.finishExecution();
 									return;
 								}
 								if (rObject.success) {
@@ -257,8 +258,13 @@ let modalConsoleWindow = function (config) {
 								}
 								if (rObject.profile) this.parseProfile(rObject);
 								if (el.collapsed) el.toggleCollapse();
+								this.finishExecution();
+							}, this);
+							el.getUpdater().on('failure', function () {
+								this.finishExecution();
 							}, this);
 							this.applyResultWrapClass();
+							if (!el.body.dom.innerHTML.trim()) this.setEmptyResult();
 						}
 					}
 					,scope: this
@@ -278,20 +284,20 @@ let modalConsoleWindow = function (config) {
 		buttons: [{
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-queries',
-			tagTitle: 'SQL queries',
-			profileName: 'Queries',
+			tagTitle: _('modalconsole_profile_queries_title'),
+			profileName: _('modalconsole_profile_queries'),
 			initValue: '0'
 		}, {
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-time',
-			tagTitle: 'SQL time / PHP time / Total time',
-			profileName: 'Time',
+			tagTitle: _('modalconsole_profile_time_title'),
+			profileName: _('modalconsole_profile_time'),
 			initValue: '0 ms / 0 ms / 0 ms'
 		}, {
 			xtype: 'modalConsole-profile-label',
 			id: 'modalconsole-result-memory',
-			tagTitle: 'Current memory / Memory peak',
-			profileName: 'Memory',
+			tagTitle: _('modalconsole_profile_memory_title'),
+			profileName: _('modalconsole_profile_memory'),
 			initValue: '0 B / 0 B'
 		}, '->' , {
 			xtype: 'xcheckbox',
@@ -314,6 +320,7 @@ let modalConsoleWindow = function (config) {
 		}, {
 			text: _("modalconsole_btn_execute") ? _("modalconsole_btn_execute") : 'Execute',
 			cls: 'modalconsole-window-btn modalconsole-exec-btn',
+			id: 'modalconsole-execute',
 			handler: function () {this.execute();},
 			tooltipType: 'title',
 			tooltip: '<ctrl>+<Enter>',
@@ -408,7 +415,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	},
 	clearContent: function(){
 		this.editor.setValue('<?php\n');
-		this.resultPanel.update('');
+		this.setEmptyResult();
 		modalConsole.result = '';
 		this.resetProfile();
 	},
@@ -450,7 +457,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 							modalConsole.keys = [];
 							modalConsole.current = 0;
 							this.editor.setValue('<?php\n');
-							this.resultPanel.update('');
+							this.setEmptyResult();
 							modalConsole.result = '';
 							this.resetProfile();
 						} else {
@@ -472,20 +479,31 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		return this.editor.getValue().trim();
 	},
 	execute: function() {
-		//this.resultPanel.el.mask(_('working'));
 		const code = this.getCode();
-		if (code) {
-			let updater = this.resultPanel.getUpdater();
-			updater.timeout = 0;
-			updater.update({
-				url: modalConsole.config.connectorUrl,
-				params:{
-					action: 'exec',
-					code: code,
-					save: +this.getSaveCodeState()
-				}
-			});
+		if (!code) {
+			return;
 		}
+		const btn = Ext.getCmp('modalconsole-execute');
+		if (btn) btn.disable();
+		if (this.resultPanel.el) this.resultPanel.el.mask(_('modalconsole_working'));
+		let updater = this.resultPanel.getUpdater();
+		updater.timeout = 0;
+		updater.update({
+			url: modalConsole.config.connectorUrl,
+			params:{
+				action: 'exec',
+				code: code,
+				save: +this.getSaveCodeState()
+			}
+		});
+	},
+	finishExecution: function() {
+		if (this.resultPanel.el) this.resultPanel.el.unmask();
+		const btn = Ext.getCmp('modalconsole-execute');
+		if (btn) btn.enable();
+	},
+	setEmptyResult: function() {
+		this.resultPanel.update('<div class="modalconsole-empty">' + _('modalconsole_result_empty') + '</div>');
 	},
 	parseProfile: function (result) {
 		this.profileKeys.forEach(function (key) {

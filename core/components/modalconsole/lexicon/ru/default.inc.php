@@ -13,6 +13,14 @@ $_lang['modalconsole_save_code'] = 'Запомнить';
 $_lang['modalconsole_title_save_code'] = 'Сохранить код в истории';
 $_lang['modalconsole_format_result'] = 'Форматировать';
 $_lang['modalconsole_wrap_lines'] = 'Переносить строки';
+$_lang['modalconsole_working'] = 'Выполняется...';
+$_lang['modalconsole_result_empty'] = 'Здесь появится результат.';
+$_lang['modalconsole_profile_queries'] = 'Запросы';
+$_lang['modalconsole_profile_time'] = 'Время';
+$_lang['modalconsole_profile_memory'] = 'Память';
+$_lang['modalconsole_profile_queries_title'] = 'SQL-запросы';
+$_lang['modalconsole_profile_time_title'] = 'Время SQL / время PHP / общее время';
+$_lang['modalconsole_profile_memory_title'] = 'Текущая память / пиковая память';
 $_lang['modalconsole_search_text'] = 'Введите имя PHP функции';
 
 

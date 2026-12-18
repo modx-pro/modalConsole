@@ -72,6 +72,10 @@
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
 }
+#modalconsole-result .modalconsole-empty {
+	color: #999;
+	padding: 5px;
+}
 #modalconsole-editor {
 	box-sizing: border-box;
 	width: inherit !important;
