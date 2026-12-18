@@ -163,6 +163,14 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
         return $prop['after'] - $prop['before'];
     }
 
+    /**
+     * Locale independent number formatting (PHP 7.4 casts floats by locale).
+     */
+    protected function formatNumber($value, $decimals)
+    {
+        return rtrim(rtrim(sprintf('%.' . $decimals . 'F', $value), '0'), '.');
+    }
+
     protected function formatMemory($bytes)
     {
         $sign = $bytes < 0 ? '-' : '';
@@ -170,19 +178,21 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
         if ($bytes < 1024) {
             return $sign . $bytes . ' B';
         }
-        if ($bytes < 1048576) {
-            return $sign . round($bytes / 1024, 1) . ' KB';
+        $kb = round($bytes / 1024, 1);
+        if ($kb < 1024) {
+            return $sign . $this->formatNumber($kb, 1) . ' KB';
         }
-        return $sign . round($bytes / 1048576, 2) . ' MB';
+        return $sign . $this->formatNumber($bytes / 1048576, 2) . ' MB';
     }
 
     protected function formatTime($seconds)
     {
         $seconds = (float)$seconds;
-        if (abs($seconds) < 1) {
-            return round($seconds * 1000, 1) . ' ms';
+        $ms = round($seconds * 1000, 1);
+        if (abs($ms) < 1000) {
+            return $this->formatNumber($ms, 1) . ' ms';
         }
-        return round($seconds, 3) . ' s';
+        return $this->formatNumber($seconds, 3) . ' s';
     }
 }
 
