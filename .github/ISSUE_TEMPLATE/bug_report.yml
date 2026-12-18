@@ -1,0 +1,53 @@
+name: Сообщение об ошибке
+description: Что-то работает не так
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Спасибо за отчёт! Если ошибка связана с безопасностью, напишите напрямую мейнтейнеру.
+  - type: dropdown
+    id: modx
+    attributes:
+      label: Версия MODX
+      options:
+        - MODX 3.x
+        - MODX 2.x
+        - Не знаю
+    validations:
+      required: true
+  - type: input
+    id: modalconsole
+    attributes:
+      label: Версия modalConsole
+      placeholder: "Например, 1.1.4-pl (см. бейдж в README)"
+  - type: input
+    id: php
+    attributes:
+      label: Версия PHP
+      placeholder: "7.4 или 8.2"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      placeholder: |
+        1. Открыть консоль
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактическое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Ошибки, лог или скриншоты
+      render: shell

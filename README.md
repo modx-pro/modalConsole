@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/version-1.1.4--pl-blue.svg)](core/components/modalconsole/docs/changelog.txt)
 [![MODX](https://img.shields.io/badge/MODX-2.x%20%7C%203.x-green.svg)](https://modx.com)
-[![License](https://img.shields.io/badge/license-GPL--2.0-orange.svg)](core/components/modalconsole/docs/license.txt)
+[![License](https://img.shields.io/badge/license-GPL--2.0-orange.svg)](LICENSE)
 
 A modal **PHP console for the MODX Revolution and MODX 3 manager**. Run PHP code
 right from the manager, see the output and a query/time/memory profile, browse
@@ -88,4 +88,4 @@ Ideas, improvements and bug reports are welcome in
 
 ## License
 
-Distributed under the [GNU General Public License v2.0](core/components/modalconsole/docs/license.txt).
+Distributed under the [GNU General Public License v2.0](LICENSE).
