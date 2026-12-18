@@ -18,12 +18,19 @@ class modalConsoleSaveFileProcessor extends modalConsoleProcessor
             return $this->failure($this->modx->lexicon('modalconsole_err_path_nw'));
         }
         $file = $path . $fileName . '.php';
+        $overwrite = (bool)$this->getProperty('overwrite', false);
 
+        if (file_exists($file) && !$overwrite) {
+            return $this->failure(
+                $this->modx->lexicon('modalconsole_err_file_exists'),
+                ['exists' => true, 'filename' => $fileName]
+            );
+        }
         if (file_put_contents($file, $code, LOCK_EX) === false) {
             return $this->failure($this->modx->lexicon('modalconsole_err_save_file'));
         }
 
-        return $this->success('', ['filename' => $fileName]);
+        return $this->success($this->modx->lexicon('modalconsole_saved'), ['filename' => $fileName]);
     }
 }
 
