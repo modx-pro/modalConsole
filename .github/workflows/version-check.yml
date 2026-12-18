@@ -1,0 +1,14 @@
+name: Version check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions
+        run: bash _build/check-versions.sh
