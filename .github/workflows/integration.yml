@@ -1,0 +1,103 @@
+name: Integration
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+      - name: Install MODX 2.8.8
+        run: |
+          bash _build/ci/modx-download.sh 2.8.8 "$RUNNER_TEMP/modx"
+          MODX_ROOT="$RUNNER_TEMP/modx" DB_HOST=127.0.0.1 MODX_ADMIN_PASSWORD=admin123 \
+            bash _build/ci/modx-setup.sh
+      - name: Build transport package
+        env:
+          MODX_ROOT: ${{ runner.temp }}/modx
+        run: |
+          php -r '$_SERVER["MODX_BASE_PATH"] = getenv("MODX_ROOT") . "/"; chdir("_build"); require "build.transport.php";'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transport
+          path: ${{ runner.temp }}/modx/core/packages/*.transport.zip
+          if-no-files-found: error
+
+  install:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { modx: '2.8.8', php: '7.4' }
+          - { modx: '2.8.8', php: '8.0' }
+          - { modx: '3.2.4', php: '8.2' }
+          - { modx: '3.2.4', php: '8.3' }
+    services:
+      mysql:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: transport
+          path: ${{ runner.temp }}/transport
+      - name: Install MODX ${{ matrix.modx }}
+        run: |
+          bash _build/ci/modx-download.sh "${{ matrix.modx }}" "$RUNNER_TEMP/modx"
+          MODX_ROOT="$RUNNER_TEMP/modx" DB_HOST=127.0.0.1 MODX_ADMIN_PASSWORD=admin123 \
+            bash _build/ci/modx-setup.sh
+      - name: Install modalConsole
+        run: |
+          MODX_CORE_PATH="$RUNNER_TEMP/modx/core/" php _build/ci/install.php "$RUNNER_TEMP"/transport/*.transport.zip
+      - name: Verify the package is installed
+        run: |
+          MODX_CORE_PATH="$RUNNER_TEMP/modx/core/" php -r '
+            $modx = require "_build/ci/bootstrap.inc.php";
+            $class = modx_class("modSystemSetting");
+            $ok = $modx->getCount($class, array("key" => "modalconsole_enable")) === 1;
+            echo $ok ? "modalConsole is installed\n" : "modalConsole is missing\n";
+            exit($ok ? 0 : 1);
+          '
