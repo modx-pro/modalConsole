@@ -27,12 +27,29 @@ Ext.extend(modalConsole, Ext.Component, {
 		}
 		if (!this.window._modalVisible) {
 			this.window._modalVisible = true;
-			this.window.show();
-			this.window.el.addClass('visible').setOpacity(1, {duration: .7, easing: 'easeIn'});
+			const open = function () {
+				if (!modalConsole.window._modalVisible) return;
+				modalConsole.window.show();
+				modalConsole.window.el.addClass('visible').setOpacity(1, {duration: .7, easing: 'easeIn'});
+			};
+			// MODx.Window hides with a 250 ms CSS animation; wait for it.
+			if (this.window.el.hasClass('zoom-out')) {
+				open.defer(260);
+			} else {
+				open();
+			}
 			// this.window.editor.getEl().focus(1000);
 		} else {
 			this.window._modalVisible = false;
-			this.window.el.removeClass('visible').setOpacity(0.5, {duration: .7, easing: 'easeIn'}).setTop(-this.window.getHeight());
+			this.window.el.removeClass('visible').setOpacity(0.5, {
+				duration: .7,
+				easing: 'easeIn',
+				callback: function () {
+					if (!modalConsole.window._modalVisible) {
+						modalConsole.window.hide();
+					}
+				}
+			}).setTop(-this.window.getHeight());
 		}
 	},
 
@@ -156,11 +173,11 @@ let modalConsoleWindow = function (config) {
 			boxLabel: _('modalconsole_format_result'),
 			cls: 'toolbar-checkbox',
 			id: 'modalconsole-format-result',
-			checked: this.initFormatCodeState(),
+			checked: this.initFormatResultState(),
 			listeners: {
 				check: function(o, value) {
 					this.resultPanel.update(this.formatResult(modalConsole.result));
-					this.setFormatCodeState(value);
+					this.setFormatResultState(value);
 				},
 				scope: this
 			}
@@ -192,8 +209,6 @@ let modalConsoleWindow = function (config) {
 						keydown: function(editor, e) {
 							if (e.ctrlKey && Ext.EventObject.getKey() == Ext.EventObject.ENTER) {
 								this.execute();
-							} else if (Ext.EventObject.getKey() == Ext.EventObject.ESC) {
-								modalConsole.toggle();
 							}
 						},
 						scope: this
@@ -207,8 +222,7 @@ let modalConsoleWindow = function (config) {
 				width: 450,
 				split: true,
 				collapsible: false,
-				minSize: 5,
-				maxSize: 0,
+				minSize: 100,
 				bodyStyle: 'background-color:#fafafa;',
 				listeners:{
 					"render": {
@@ -313,7 +327,8 @@ let modalConsoleWindow = function (config) {
 			},
 			scope: this
 		}],
-		// onEsc: modalConsole.toggle,
+		// The key map above is the only ESC handler.
+		onEsc: Ext.emptyFn,
 		listeners: {
 			'maximize': function (w) {
 				w.el.setTop(55);
@@ -322,6 +337,7 @@ let modalConsoleWindow = function (config) {
 				// Keep the toggle state in sync when the window is hidden by Ext.
 				if (modalConsole.window) {
 					modalConsole.window._modalVisible = false;
+					modalConsole.window.el.removeClass('visible').setOpacity(1);
 				}
 			},
 			'beforerender': function(w) {
@@ -341,6 +357,7 @@ let modalConsoleWindow = function (config) {
 	modalConsoleWindow.superclass.constructor.call(this, config);
 };
 Ext.extend(modalConsoleWindow, MODx.Window, {
+	profileKeys: ['queries', 'time', 'memory'],
 	init: function(response) {
 		switch (response.keys.length) {
 			case 0:
@@ -396,7 +413,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		this.resetProfile();
 	},
 	resetProfile: function(){
-		['queries', 'time', 'memory'].forEach(function (key) {
+		this.profileKeys.forEach(function (key) {
 			const p = Ext.getCmp('modalconsole-result-' + key);
 			if (p) p.parseData().update(p.html);
 		});
@@ -471,10 +488,12 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		}
 	},
 	parseProfile: function (result) {
-		for (let key in result.profile) {
-			let pItem = Ext.getCmp('modalconsole-result-' + key);
-			pItem.parseData(result.profile[key]).update(pItem.html);
-		}
+		this.profileKeys.forEach(function (key) {
+			const pItem = Ext.getCmp('modalconsole-result-' + key);
+			if (pItem && result.profile[key] !== undefined) {
+				pItem.parseData(result.profile[key]).update(pItem.html);
+			}
+		});
 	},
 	initSaveCodeState: function() {
 		let state = Ext.util.Cookies.get('modalconsoleSaveCode');
@@ -492,17 +511,17 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 		Ext.util.Cookies.set('modalconsoleSaveCode', +state);
 		return state;
 	},
-	initFormatCodeState: function() {
+	initFormatResultState: function() {
 		let state = Ext.util.Cookies.get('modalconsoleFormatResult');
 		if (state === null) {
-			state = this.setFormatCodeState(true);
+			state = this.setFormatResultState(true);
 		}
 		return +state;
 	},
-	getFormatCodeState: function() {
+	getFormatResultState: function() {
 		return Ext.getCmp('modalconsole-format-result').checked;
 	},
-	setFormatCodeState: function(state) {
+	setFormatResultState: function(state) {
 		Ext.util.Cookies.set('modalconsoleFormatResult', +state);
 		return state;
 	},
@@ -541,7 +560,7 @@ Ext.extend(modalConsoleWindow, MODx.Window, {
 	},
 	formatResult: function (output) {
 		const text = Ext.util.Format.htmlEncode(output == null ? '' : String(output));
-		return this.getFormatCodeState() ? '<pre>' + text + '</pre>' : text;
+		return this.getFormatResultState() ? '<pre>' + text + '</pre>' : text;
 	},
 	openFile: function() {
 		if (this.dialog) this.dialog.destroy();
