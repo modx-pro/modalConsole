@@ -18,8 +18,9 @@ if [ -f "$zip" ] && ! unzip -tq "$zip" > /dev/null 2>&1; then
 fi
 
 if [ ! -f "$zip" ]; then
-    curl -fsSL --retry 3 -o "$zip.part" "$url"
-    if ! unzip -tq "$zip.part" > /dev/null; then
+    mkdir -p "$(dirname "$zip")"
+    curl -fsSL --retry 3 --connect-timeout 10 --max-time 300 -o "$zip.part" "$url"
+    if ! unzip -tq "$zip.part" > /dev/null 2>&1; then
         rm -f "$zip.part"
         echo "Could not download a valid MODX $version zip from $url" >&2
         exit 1

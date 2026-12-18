@@ -9,6 +9,10 @@
 set -euo pipefail
 
 root="${MODX_ROOT:?MODX_ROOT is not set}"
+admin_password="${MODX_ADMIN_PASSWORD:-$(openssl rand -hex 16)}"
+if [ -z "${MODX_ADMIN_PASSWORD:-}" ]; then
+    echo "MODX admin password (not saved anywhere else): $admin_password" >&2
+fi
 config="$(mktemp)"
 # The file holds the database and admin passwords.
 trap 'rm -f "$config"' EXIT
@@ -34,14 +38,14 @@ cat > "$config" <<XML
     <unpacked>0</unpacked>
     <language>en</language>
     <cmsadmin>$(xml "${MODX_ADMIN_USER:-admin}")</cmsadmin>
-    <cmspassword>$(xml "${MODX_ADMIN_PASSWORD:-$(openssl rand -hex 16)}")</cmspassword>
+    <cmspassword>$(xml "$admin_password")</cmspassword>
     <cmsadminemail>admin@example.com</cmsadminemail>
-    <core_path>${root}/core/</core_path>
-    <context_mgr_path>${root}/manager/</context_mgr_path>
+    <core_path>$(xml "$root")/core/</core_path>
+    <context_mgr_path>$(xml "$root")/manager/</context_mgr_path>
     <context_mgr_url>/manager/</context_mgr_url>
-    <context_connectors_path>${root}/connectors/</context_connectors_path>
+    <context_connectors_path>$(xml "$root")/connectors/</context_connectors_path>
     <context_connectors_url>/connectors/</context_connectors_url>
-    <context_web_path>${root}/</context_web_path>
+    <context_web_path>$(xml "$root")/</context_web_path>
     <context_web_url>/</context_web_url>
     <remove_setup_directory>1</remove_setup_directory>
 </modx>

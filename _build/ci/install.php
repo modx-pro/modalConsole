@@ -25,10 +25,14 @@ if (!copy($file, MODX_CORE_PATH . 'packages/' . $source)) {
     exit(1);
 }
 
-// modalconsole-1.1.4-pl: name, version, release.
-list($name, $version, $release) = array_pad(explode('-', $signature, 3), 3, '');
-$parts = array_pad(explode('.', $version), 3, 0);
-preg_match('/^([a-z]+)(\d*)$/i', $release, $match);
+// modalconsole-1.1.4-pl: name, version, release; the name may contain dashes.
+if (!preg_match('/^(.+)-(\d+(?:\.\d+)*)-([a-z]+\d*)$/i', $signature, $sig)) {
+    fwrite(STDERR, "Could not parse the package signature {$signature}.\n");
+    exit(1);
+}
+$name = $sig[1];
+$parts = array_pad(explode('.', $sig[2]), 3, 0);
+preg_match('/^([a-z]+)(\d*)$/i', $sig[3], $match);
 
 $class = modx_class('modTransportPackage');
 $package = $modx->getObject($class, array('signature' => $signature));
@@ -37,7 +41,7 @@ if (!$package) {
     $package->set('signature', $signature);
 }
 $package->fromArray(array(
-    'created' => date('Y-m-d H:i:s'),
+    'created' => $package->get('created') ?: date('Y-m-d H:i:s'),
     'state' => 1,
     'workspace' => 1,
     'provider' => 0,

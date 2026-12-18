@@ -34,9 +34,13 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/modx-cache
+          key: modx-2.8.8-pl
       - name: Install MODX 2.8.8
         run: |
-          bash _build/ci/modx-download.sh 2.8.8 "$RUNNER_TEMP/modx"
+          bash _build/ci/modx-download.sh 2.8.8 "$RUNNER_TEMP/modx" "$RUNNER_TEMP/modx-cache/modx-2.8.8-pl.zip"
           MODX_ROOT="$RUNNER_TEMP/modx" DB_HOST=127.0.0.1 MODX_ADMIN_PASSWORD=admin123 \
             bash _build/ci/modx-setup.sh
       - name: Build transport package
@@ -47,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: transport
-          path: ${{ runner.temp }}/modx/core/packages/*.transport.zip
+          path: ${{ runner.temp }}/modx/core/packages/modalconsole-*.transport.zip
           if-no-files-found: error
 
   install:
@@ -84,9 +88,13 @@ jobs:
         with:
           name: transport
           path: ${{ runner.temp }}/transport
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/modx-cache
+          key: modx-${{ matrix.modx }}-pl
       - name: Install MODX ${{ matrix.modx }}
         run: |
-          bash _build/ci/modx-download.sh "${{ matrix.modx }}" "$RUNNER_TEMP/modx"
+          bash _build/ci/modx-download.sh "${{ matrix.modx }}" "$RUNNER_TEMP/modx" "$RUNNER_TEMP/modx-cache/modx-${{ matrix.modx }}-pl.zip"
           MODX_ROOT="$RUNNER_TEMP/modx" DB_HOST=127.0.0.1 MODX_ADMIN_PASSWORD=admin123 \
             bash _build/ci/modx-setup.sh
       - name: Install modalConsole
