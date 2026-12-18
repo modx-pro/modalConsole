@@ -47,14 +47,18 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
             );
         });
 
-        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+        $errorHandler = function ($errno, $errstr) use (&$warnings) {
             // Keep @ and error_reporting() semantics.
             if (!(error_reporting() & $errno)) {
                 return false;
             }
             $warnings[] = $errstr;
             return true;
-        });
+        };
+        $previousHandler = set_error_handler($errorHandler);
+        // The shutdown handler returns the fatal error as JSON instead.
+        $displayErrors = (bool)ini_get('display_errors');
+        ini_set('display_errors', '0');
         try {
             $result = modalConsoleEval($this->modx, $this->code);
         } catch (\Throwable $e) {
@@ -66,8 +70,23 @@ class modalConsoleExecProcessor extends modalConsoleProcessor
                 $error = get_class($e);
             }
         } finally {
-            // If the executed code changed the handler stack, this restores one level only.
-            restore_error_handler();
+            ini_set('display_errors', $displayErrors ? '1' : '0');
+            // Unwind handlers installed by the executed code, then remove ours.
+            $guard = 0;
+            while ($guard++ < 10) {
+                $current = set_error_handler(function () {
+                    return false;
+                });
+                restore_error_handler();
+                if ($current === $errorHandler) {
+                    restore_error_handler();
+                    break;
+                }
+                if ($current === $previousHandler) {
+                    break;
+                }
+                restore_error_handler();
+            }
             $evalDone = true;
         }
 

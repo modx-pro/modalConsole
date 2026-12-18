@@ -227,7 +227,8 @@ let modalConsoleWindow = function (config) {
 								} else {
 									const message = Ext.util.Format.htmlEncode(rObject.message || '');
 									const extra = rObject.output ? Ext.util.Format.htmlEncode(rObject.output) : '';
-									modalConsole.result = message;
+									// Keep the raw text: formatResult() escapes it on every render.
+									modalConsole.result = rObject.message || '';
 									el.update(extra ? extra + '\n' + message : message);
 									MODx.msg.alert(_('error'), message, Ext.emptyFn);
 								}
