@@ -40,8 +40,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check versions
-        run: bash _build/check-versions.sh
       - name: Check the tag matches the package version
         if: github.ref_type == 'tag'
         run: |

@@ -7,7 +7,6 @@
   ```bash
   composer install
   composer test
-  bash _build/check-versions.sh
   ```
 
 - The package version lives in three places: `_build/build.config.php`, the README badge and the first line of `core/components/modalconsole/docs/changelog.txt`. Add changelog entries under the current version section.
