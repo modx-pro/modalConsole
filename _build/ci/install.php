@@ -26,7 +26,7 @@ if (realpath($file) !== realpath($target) && !copy($file, $target)) {
     exit(1);
 }
 
-// modalconsole-1.1.4-pl: name, version, release; the name may contain dashes.
+// modalconsole-1.2.0-pl: name, version, release; the name may contain dashes.
 if (!preg_match('/^(.+)-(\d+(?:\.\d+)*)-([a-z]+\d*)$/i', $signature, $sig)) {
     fwrite(STDERR, "Could not parse the package signature {$signature}.\n");
     exit(1);

@@ -15,5 +15,5 @@
 
 1. Bump the version in the three places above and add the changelog section.
 2. Merge the changes into `master`.
-3. Tag the merge commit exactly as `v<PKG_VERSION>` (for example `v1.1.4`) and push the tag.
+3. Tag the merge commit exactly as `v<PKG_VERSION>` (for example `v1.2.0`) and push the tag.
 4. The `Release` workflow builds the transport package and publishes the GitHub release.

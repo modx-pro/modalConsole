@@ -33,9 +33,6 @@ if [ ! -f "$site/core/config/config.inc.php" ]; then
         bash /extra/_build/ci/modx-setup.sh
 fi
 
-# Apache runs as www-data, the installer as root.
-chown -R www-data:www-data "$site/core/cache" "$site/core/packages" "$site/core/export" "$site/core/config" 2>/dev/null || true
-
 if [ ! -f "$marker" ] || [ "$(cat "$marker")" != "$MODX_VERSION" ]; then
     echo "Installing modalConsole from /extra..."
     rm -rf /tmp/mc-src
@@ -88,5 +85,8 @@ php -r '
         $modx->cacheManager->refresh();
     }
 '
+
+# Apache runs as www-data, the installer and the build as root.
+chown -R www-data:www-data "$site/core/cache" "$site/core/packages" "$site/core/export" "$site/core/config" 2>/dev/null || true
 
 exec "$@"
