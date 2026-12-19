@@ -1,44 +1,82 @@
-1.1.4-pl
-==============
-- Script result panel: preserve newline characters in output (white-space pre/pre-wrap).
-- Footer checkbox "Wrap lines" toggles wrapping of long lines; setting stored in a cookie.
-- Files: the files path is created on install, {core_path} placeholders are expanded and user/user group settings are honored.
-- Files: saving, loading and listing validate the path and file names and report errors to the user.
-- JSON responses no longer break on invalid UTF-8.
-- Permissions: the console permission is registered and granted to the Administrator policy.
-- CSS/JS: the modalconsole_cssUrl and modalconsole_jsUrl settings now control the loaded files.
-- Exec: PHP errors and warnings are shown without server paths; the result panel escapes HTML.
-- Window: reopening after the close icon works, the result panel is wider, Format is remembered and clearing resets the profile.
-- Build: the transport can be built on MODX 3 as well as MODX 2.
-- Profile: memory and time use readable units (B/KB/MB, ms/s) instead of always showing 0.000; memory shows the current and peak process usage.
-- UI: profile labels and tooltips are localized, execution shows a loading mask and disables the button, and the result panel has an empty state.
-- Exec: non-string return values (bool, int, array, object) are shown, and only the leading PHP tag is handled (<?= becomes echo).
-- Files: saving shows a notification, asks before overwriting and refreshes the file list.
-- History: keys stay in sync with the server, Remember is disabled at limit 0, and non-array cache values are tolerated.
+# Changelog - modalConsole
 
-1.1.3-pl
-==============
-- Design adapted for MODX3
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
+Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
-1.1.2-beta
-==============
-- Fixed bug with maximized window (#2).
+## [Unreleased]
 
-1.1.1-beta
-==============
-- Changed moving direction from right to top.
+## [1.1.4] - 2026-12-18
 
-1.1.0-beta
-==============
-- Added the ability to save the code to file.
-- Added a checkbox to format the result.
-- Added a system setting for disabling the console.
+### Added
 
-1.0.1-beta
-==============
-- Add "Ecs" hotkey to close the console.
-- Some css corrections.
+- Чекбокс «Wrap lines» в панели результата; состояние хранится в cookie.
+- Маска загрузки и блокировка кнопки Execute на время выполнения запроса.
+- Пустое состояние панели результата.
+- Локализация меток профиля и подсказок (en/ru).
+- Право `console` регистрируется в `AdministratorTemplate` и включается в политику `Administrator`.
 
-1.0.0-beta
-==============
-- Initial release.
+### Changed
+
+- Профиль показывает память и время в читаемых единицах (B/KB/MB, ms/s), память — текущее и пиковое значение.
+- `modalconsole_cssUrl` / `modalconsole_jsUrl` управляют загружаемыми CSS/JS; раскрываются плейсхолдеры вида `{assets_url}`.
+- `modalconsole_files_path` поддерживает `{core_path}` и переопределение для пользователя/группы; каталог создаётся автоматически.
+- Сохранение сниппета показывает уведомление, спрашивает подтверждение перезаписи и обновляет список файлов.
+- Панель результата сохраняет переносы строк и экранирует HTML; нестроковые значения возвращаются в вывод.
+
+### Fixed
+
+- Окно консоли не открывалось повторно после закрытия крестиком; двойная обработка ESC; состояние Format не запоминалось; очистка не сбрасывала профиль и редактор.
+- Сырые PHP-ошибки с путями сервера в выводе; `return false` считался ошибкой; warning'и скрывались; незакрытые буферы ломали JSON-ответ; фатальные ошибки возвращают JSON.
+- JSON-ответы ломались на невалидном UTF-8.
+- История могла рассинхронизироваться, чекбокс «Запомнить» оставался активным при лимите 0, не-массив из кэша давал TypeError.
+- Файловые процессоры писали в корень ФС при отсутствующем пути и не валидировали имена файлов.
+
+### Development
+
+- Транспорт собирается и на MODX 3, и на MODX 2.
+- CI: проверка синтаксиса, согласованности версий, интеграционная матрица MODX 2/3, PHPUnit, release-workflow.
+- Docker-стенд разработчика для MODX 2 и MODX 3, dependabot, шаблоны issue/PR, `CONTRIBUTING.md`, `LICENSE` в корне.
+
+## [1.1.3] - 2023-10-31
+
+### Changed
+
+- Дизайн менеджера адаптирован под MODX 3.
+
+## [1.1.2-beta] - 2020-09-04
+
+### Fixed
+
+- Отступ снизу для развёрнутого на весь экран окна (#2).
+
+## [1.1.1-beta] - 2019-09-26
+
+### Changed
+
+- Направление появления консоли изменено с правого края на верх.
+
+## [1.1.0-beta] - 2019-02-04
+
+### Added
+
+- Сохранение кода в файл.
+- Чекбокс форматирования результата.
+- Системная настройка для отключения консоли.
+
+## [1.0.1-beta]
+
+### Added
+
+- Горячая клавиша `Esc` для закрытия консоли.
+
+### Fixed
+
+- Исправления CSS.
+
+<!-- Не публиковалась отдельно: изменения вошли в 1.1.0-beta. -->
+
+## [1.0.0-beta] - 2018-11-11
+
+### Added
+
+- Первый релиз.

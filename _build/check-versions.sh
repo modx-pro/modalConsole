@@ -21,8 +21,8 @@ readme_version="$(awk '
     }
 ' "$root/README.md")"
 
-# Only the first line of the changelog must be the current version header.
-changelog_version="$(awk 'NR == 1 { if ($0 ~ /^[0-9.]+-pl$/) { v = $0; sub(/-pl$/, "", v); print v } exit }' \
+# The first version section of the changelog must be the current version.
+changelog_version="$(awk '/^## \[[0-9.]+\]/ { v = $0; sub(/^## \[/, "", v); sub(/\].*/, "", v); print v; exit }' \
     "$root/core/components/modalconsole/docs/changelog.txt")"
 
 echo "build.config.php: ${pkg_version:-<empty>}"
