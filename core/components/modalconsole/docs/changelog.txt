@@ -5,6 +5,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+
+- Коннектор находит корень MODX, когда каталог компонента подключён симлинком (используется `DOCUMENT_ROOT`).
+
 ## [1.1.4] - 2026-12-18
 
 ### Added

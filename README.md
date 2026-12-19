@@ -8,7 +8,9 @@ A modal **PHP console for the MODX Revolution and MODX 3 manager**. Run PHP code
 right from the manager, see the output and a query/time/memory profile, browse
 your request history and save snippets as files - all in one window.
 
-![modalConsole - a modal PHP console in the MODX manager](https://modzone.ru/assets/images/documentation/modalconsole_en.png)
+![modalConsole in the MODX 3 manager](docs/images/modalconsole-modx3.png)
+
+![modalConsole in the MODX 2 manager](docs/images/modalconsole-modx2.png)
 
 ## Features
 
