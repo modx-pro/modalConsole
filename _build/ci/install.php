@@ -20,7 +20,8 @@ $modx = require __DIR__ . '/bootstrap.inc.php';
 
 $source = basename($file);
 $signature = preg_replace('/\.transport\.zip$/', '', $source);
-if (!copy($file, MODX_CORE_PATH . 'packages/' . $source)) {
+$target = MODX_CORE_PATH . 'packages/' . $source;
+if (realpath($file) !== realpath($target) && !copy($file, $target)) {
     fwrite(STDERR, "Could not copy {$source} into core/packages/.\n");
     exit(1);
 }
