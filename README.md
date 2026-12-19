@@ -1,6 +1,6 @@
 # modalConsole
 
-[![Version](https://img.shields.io/badge/version-1.1.4--pl-blue.svg)](core/components/modalconsole/docs/changelog.txt)
+[![Version](https://img.shields.io/badge/version-1.2.0--pl-blue.svg)](core/components/modalconsole/docs/changelog.txt)
 [![MODX](https://img.shields.io/badge/MODX-2.x%20%7C%203.x-green.svg)](https://modx.com)
 [![License](https://img.shields.io/badge/license-GPL--2.0-orange.svg)](LICENSE)
 

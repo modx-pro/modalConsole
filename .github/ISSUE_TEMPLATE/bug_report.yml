@@ -19,7 +19,7 @@ body:
     id: modalconsole
     attributes:
       label: Версия modalConsole
-      placeholder: "Например, 1.1.4-pl (см. бейдж в README)"
+      placeholder: "Например, 1.2.0-pl (см. бейдж в README)"
   - type: input
     id: php
     attributes:
