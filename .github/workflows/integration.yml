@@ -48,7 +48,7 @@ jobs:
           MODX_ROOT: ${{ runner.temp }}/modx
         run: |
           php -r '$_SERVER["MODX_BASE_PATH"] = getenv("MODX_ROOT") . "/"; chdir("_build"); require "build.transport.php";'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: transport
           path: ${{ runner.temp }}/modx/core/packages/modalconsole-*.transport.zip
